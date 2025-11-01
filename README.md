@@ -9,3 +9,4 @@ https://tuni.sharepoint.com/:w:/r/sites/TG-SoftwareDesign2/Shared%20Documents/Ge
 
 Initial UI design:
 https://www.figma.com/make/N0MIiDlhxnEwSCizIenvxi/UI-Flow-for-Software-Project?fullscreen=1
+The UI design is made using Figma Make, which is an AI-powered tool for Figma.
