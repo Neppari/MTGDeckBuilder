@@ -5,7 +5,7 @@ This repository is meant for storing your work regarding the group assignment in
 Modify this file as appropriate for your group assignment.
 
 Initial design document:
-https://tuni.sharepoint.com/:w:/r/sites/TG-SoftwareDesign2/Shared%20Documents/General/Template.docx?d=w3ddbf092f32543589e0363eba59ecbe4&csf=1&web=1&e=Hb8ufd
+https://tuni.sharepoint.com/:w:/s/TG-SoftwareDesign2/EZLw2z0l81hDngNj66Wey-QBC0b-FrY6osQmp7mj2Gf_Og?e=VRzdA3
 
 Initial UI design:
 https://www.figma.com/make/N0MIiDlhxnEwSCizIenvxi/UI-Flow-for-Software-Project?fullscreen=1
