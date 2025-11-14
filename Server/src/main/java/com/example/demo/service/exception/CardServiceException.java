@@ -1,16 +1,28 @@
 package com.example.demo.service.exception;
 
+import org.springframework.http.HttpStatus;
+
 /**
- * Base exception for Scryfall integration errors.
+ * Exception for Scryfall integration errors.
+ *
+ * Encodes an HTTP status so the API layer can map errors consistently
+ * without needing multiple exception subclasses.
  */
 public class CardServiceException extends RuntimeException {
 
-    public CardServiceException(String message) {
+    private final HttpStatus status;
+
+    public CardServiceException(String message, HttpStatus status) {
         super(message);
+        this.status = status;
     }
 
-    public CardServiceException(String message, Throwable cause) {
+    public CardServiceException(String message, HttpStatus status, Throwable cause) {
         super(message, cause);
+        this.status = status;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
     }
 }
-

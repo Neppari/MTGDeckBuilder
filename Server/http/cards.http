@@ -1,0 +1,26 @@
+### Fetch card by exact name (price data included)
+GET http://localhost:8080/api/cards/named?exact=Lightning%20Bolt
+Accept: application/json
+
+### Fetch card by Scryfall ID
+GET http://localhost:8080/api/cards/3b3c4f6f-5fd2-4ba4-8c3a-35179a90464f
+Accept: application/json
+
+### Create a deck by referencing card names (they will be retrieved from Scryfall)
+POST http://localhost:8080/api/decks
+Content-Type: application/json
+
+{
+  "name": "Mono-Red Burn",
+  "cards": [
+    { "name": "Lightning Bolt" },
+    { "name": "Monastery Swiftspear" },
+    { "name": "Lava Spike" }
+  ]
+}
+
+### List decks (responses include the hydrated Scryfall card payloads)
+GET http://localhost:8080/api/decks
+Accept: application/json
+
+

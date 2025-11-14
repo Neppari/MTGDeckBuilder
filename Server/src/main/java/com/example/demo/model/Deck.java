@@ -39,7 +39,7 @@ public class Deck {
     }
 
     public List<Card> getCards() {
-        return Collections.unmodifiableList(cards);
+        return Collections.unmodifiableList(cards); //doesn't have to be immutable
     }
 
     public void setCards(List<Card> cards) {

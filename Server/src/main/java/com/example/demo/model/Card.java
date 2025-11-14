@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -7,6 +8,9 @@ import java.util.Objects;
 
 /**
  * Represents a subset of Scryfall's Card response tailored for the API needs.
+ *
+ * Implemented as an immutable value type: all fields are final and populated
+ * via constructor binding.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Card {
@@ -14,113 +18,93 @@ public class Card {
     /**
      * Scryfall's card UUID.
      */
-    private String id;
+    private final String id;
 
-    private String name;
+    private final String name;
 
     @JsonProperty("mana_cost")
-    private String manaCost;
+    private final String manaCost;
 
     @JsonProperty("type_line")
-    private String typeLine;
+    private final String typeLine;
 
     @JsonProperty("oracle_text")
-    private String oracleText;
+    private final String oracleText;
 
     @JsonProperty("set_name")
-    private String setName;
+    private final String setName;
 
-    private String rarity;
+    private final String rarity;
 
     @JsonProperty("scryfall_uri")
-    private String scryfallUri;
+    private final String scryfallUri;
 
-    private CardPrices prices;
+    private final CardPrices prices;
 
     @JsonProperty("image_uris")
-    private CardImageUris imageUris;
+    private final CardImageUris imageUris;
 
-    public Card() {
+    @JsonCreator
+    public Card(@JsonProperty("id") String id,
+                @JsonProperty("name") String name,
+                @JsonProperty("mana_cost") String manaCost,
+                @JsonProperty("type_line") String typeLine,
+                @JsonProperty("oracle_text") String oracleText,
+                @JsonProperty("set_name") String setName,
+                @JsonProperty("rarity") String rarity,
+                @JsonProperty("scryfall_uri") String scryfallUri,
+                @JsonProperty("prices") CardPrices prices,
+                @JsonProperty("image_uris") CardImageUris imageUris) {
+        this.id = id;
+        this.name = name;
+        this.manaCost = manaCost;
+        this.typeLine = typeLine;
+        this.oracleText = oracleText;
+        this.setName = setName;
+        this.rarity = rarity;
+        this.scryfallUri = scryfallUri;
+        this.prices = prices;
+        this.imageUris = imageUris;
     }
 
     public String getId() {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public String getManaCost() {
         return manaCost;
     }
 
-    public void setManaCost(String manaCost) {
-        this.manaCost = manaCost;
-    }
-
     public String getTypeLine() {
         return typeLine;
-    }
-
-    public void setTypeLine(String typeLine) {
-        this.typeLine = typeLine;
     }
 
     public String getOracleText() {
         return oracleText;
     }
 
-    public void setOracleText(String oracleText) {
-        this.oracleText = oracleText;
-    }
-
     public String getSetName() {
         return setName;
-    }
-
-    public void setSetName(String setName) {
-        this.setName = setName;
     }
 
     public String getRarity() {
         return rarity;
     }
 
-    public void setRarity(String rarity) {
-        this.rarity = rarity;
-    }
-
     public String getScryfallUri() {
         return scryfallUri;
-    }
-
-    public void setScryfallUri(String scryfallUri) {
-        this.scryfallUri = scryfallUri;
     }
 
     public CardPrices getPrices() {
         return prices;
     }
 
-    public void setPrices(CardPrices prices) {
-        this.prices = prices;
-    }
-
     public CardImageUris getImageUris() {
         return imageUris;
-    }
-
-    public void setImageUris(CardImageUris imageUris) {
-        this.imageUris = imageUris;
     }
 
     @Override
