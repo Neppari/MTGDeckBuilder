@@ -1,6 +1,10 @@
 import './App.css';
+import { useAuth } from "./hooks/useAuth";
+
+import { useAuth0, User } from "@auth0/auth0-react";
+import { useEffect } from 'react';
+
 //import { BarChart } from '@mui/x-charts/BarChart';
-import { useAuth0 } from "@auth0/auth0-react";
 import { Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SendIcon from '@mui/icons-material/Send';
@@ -8,14 +12,24 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import CasinoIcon from '@mui/icons-material/Casino';
 
 function App() {
-  const { user, isAuthenticated, loginWithRedirect, logout } = useAuth0();
+  const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
 
-  if (!isAuthenticated) return <button onClick={() => loginWithRedirect()}>Login</button>;
+  if (isLoading) return <p>Loading...</p>;
+
+  if (!isAuthenticated) {
+    return (
+      <div>
+        <p>You are not logged in. Please log in to continue.</p>
+        <button onClick={() => LoginUser()}>Login</button>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <>
         <h2>Welcome to the Deck manager, {user?.name}</h2>
-        <Button variant='contained' onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>Logout</Button>
+        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
       </>
 
       <>
@@ -32,6 +46,7 @@ function App() {
         </Button>
 
       </div>
+
     </div>
   );
 }
