@@ -1,0 +1,38 @@
+[
+    {
+        "name": "Lion's Eye Diamond",
+        "set": "Mirage",
+        "setcode": "mir",
+        "color_identity": "",
+        "PriceEUR": "406.00",
+        "PriceFoilEUR": "N/A",
+        "monthlyTrend": 5.97,
+        "monthlyFoilTrend": "N/A",
+        "scryfallID": "63bacc32-d6ba-420c-9b49-299c08e5fb39",
+        "url": "https://www.mtgstand.com/Lions-Eye-Diamond-Mirage-sid-63bacc32-d6ba-420c-9b49-299c08e5fb39"
+    },
+    {
+        "name": "Phyrexian Dreadnought",
+        "set": "Mirage",
+        "setcode": "mir",
+        "color_identity": "",
+        "PriceEUR": "149.69",
+        "PriceFoilEUR": "N/A",
+        "monthlyTrend": -7.1,
+        "monthlyFoilTrend": "N/A",
+        "scryfallID": "7b8197b9-0cd1-4fa1-9668-d1b5f1759151",
+        "url": "https://www.mtgstand.com/Phyrexian-Dreadnought-Mirage-sid-7b8197b9-0cd1-4fa1-9668-d1b5f1759151"
+    },
+    {
+        "name": "Shallow Grave",
+        "set": "Mirage",
+        "setcode": "mir",
+        "color_identity": "B",
+        "PriceEUR": "57.83",
+        "PriceFoilEUR": "N/A",
+        "monthlyTrend": -0.52,
+        "monthlyFoilTrend": "N/A",
+        "scryfallID": "d5c782cc-c951-4c6f-a93f-774ae6c1c214",
+        "url": "https://www.mtgstand.com/Shallow-Grave-Mirage-sid-d5c782cc-c951-4c6f-a93f-774ae6c1c214"
+    }
+]
