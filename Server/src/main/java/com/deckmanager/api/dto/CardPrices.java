@@ -1,0 +1,20 @@
+package com.deckmanager.api.dto;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/**
+ * Price information returned by Scryfall.
+ *
+ * Implemented as a record for concise, immutable value semantics.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record CardPrices(
+        String usd,
+        @JsonProperty("usd_foil") String usdFoil,
+        @JsonProperty("usd_etched") String usdEtched,
+        String eur,
+        @JsonProperty("eur_foil") String eurFoil,
+        String tix
+) { }
+

@@ -19,7 +19,21 @@ repositories {
 }
 
 dependencies {
+	// --- Spring Boot REST API enablers ---
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	
+	// --- Auth0 JWT library (for decoding and verifying ID tokens) ---
+	implementation 'com.auth0:java-jwt:4.4.0'
+
+	// --- Jackson Databind (for JSON processing) ---
+	implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+
+	// --- OpenAPI / Swagger ---
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+	// -- Development tools ---
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
