@@ -1,0 +1,632 @@
+{
+    "object": "list",
+    "total_cards": 3470,
+    "has_more": true,
+    "next_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=false&order=name&page=2&q=t%3Asorcery&unique=cards",
+    "data": [
+        {
+            "object": "card",
+            "id": "df2f81dc-2346-4bd9-aa3b-aaa2d3873415",
+            "oracle_id": "1ff845f8-11ae-4dfd-bf4b-0ec0eb3d4435",
+            "multiverse_ids": [],
+            "arena_id": 80853,
+            "name": "A-Alrund's Epiphany",
+            "lang": "en",
+            "released_at": "2021-02-05",
+            "uri": "https://api.scryfall.com/cards/df2f81dc-2346-4bd9-aa3b-aaa2d3873415",
+            "scryfall_uri": "https://scryfall.com/card/khm/A-41/a-alrunds-epiphany?utm_source=api",
+            "layout": "normal",
+            "highres_image": false,
+            "image_status": "lowres",
+            "image_uris": {
+                "small": "https://cards.scryfall.io/small/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.jpg?1681158261",
+                "normal": "https://cards.scryfall.io/normal/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.jpg?1681158261",
+                "large": "https://cards.scryfall.io/large/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.jpg?1681158261",
+                "png": "https://cards.scryfall.io/png/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.png?1681158261",
+                "art_crop": "https://cards.scryfall.io/art_crop/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.jpg?1681158261",
+                "border_crop": "https://cards.scryfall.io/border_crop/front/d/f/df2f81dc-2346-4bd9-aa3b-aaa2d3873415.jpg?1681158261"
+            },
+            "mana_cost": "{5}{U}{U}",
+            "cmc": 7,
+            "type_line": "Sorcery",
+            "oracle_text": "Take an extra turn after this one. If this spell was foretold, create two 1/1 blue Bird creature tokens with flying. Exile Alrund's Epiphany.\nForetell {5}{U}{U}",
+            "colors": [
+                "U"
+            ],
+            "color_identity": [
+                "U"
+            ],
+            "keywords": [
+                "Foretell"
+            ],
+            "all_parts": [
+                {
+                    "object": "related_card",
+                    "id": "df2f81dc-2346-4bd9-aa3b-aaa2d3873415",
+                    "component": "combo_piece",
+                    "name": "A-Alrund's Epiphany",
+                    "type_line": "Sorcery",
+                    "uri": "https://api.scryfall.com/cards/df2f81dc-2346-4bd9-aa3b-aaa2d3873415"
+                },
+                {
+                    "object": "related_card",
+                    "id": "6dd24105-4202-4690-bb62-16d0b9c291c9",
+                    "component": "combo_piece",
+                    "name": "Alrund's Epiphany",
+                    "type_line": "Sorcery",
+                    "uri": "https://api.scryfall.com/cards/6dd24105-4202-4690-bb62-16d0b9c291c9"
+                }
+            ],
+            "legalities": {
+                "standard": "not_legal",
+                "future": "not_legal",
+                "historic": "legal",
+                "timeless": "not_legal",
+                "gladiator": "not_legal",
+                "pioneer": "not_legal",
+                "modern": "not_legal",
+                "legacy": "not_legal",
+                "pauper": "not_legal",
+                "vintage": "not_legal",
+                "penny": "not_legal",
+                "commander": "not_legal",
+                "oathbreaker": "not_legal",
+                "standardbrawl": "not_legal",
+                "brawl": "legal",
+                "alchemy": "not_legal",
+                "paupercommander": "not_legal",
+                "duel": "not_legal",
+                "oldschool": "not_legal",
+                "premodern": "not_legal",
+                "predh": "not_legal"
+            },
+            "games": [
+                "arena"
+            ],
+            "reserved": false,
+            "game_changer": false,
+            "foil": false,
+            "nonfoil": true,
+            "finishes": [
+                "nonfoil"
+            ],
+            "oversized": false,
+            "promo": false,
+            "reprint": false,
+            "variation": false,
+            "set_id": "43057fad-b1c1-437f-bc48-0045bce6d8c9",
+            "set": "khm",
+            "set_name": "Kaldheim",
+            "set_type": "expansion",
+            "set_uri": "https://api.scryfall.com/sets/43057fad-b1c1-437f-bc48-0045bce6d8c9",
+            "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Akhm&unique=prints",
+            "scryfall_set_uri": "https://scryfall.com/sets/khm?utm_source=api",
+            "rulings_uri": "https://api.scryfall.com/cards/df2f81dc-2346-4bd9-aa3b-aaa2d3873415/rulings",
+            "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A1ff845f8-11ae-4dfd-bf4b-0ec0eb3d4435&unique=prints",
+            "collector_number": "A-41",
+            "digital": true,
+            "rarity": "mythic",
+            "watermark": "foretell",
+            "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+            "artist": "Kieran Yanner",
+            "artist_ids": [
+                "aa7e89ed-d294-4633-9057-ce04dacfcfa4"
+            ],
+            "illustration_id": "a06e9b22-f596-4fbd-b76a-3c6955bbe0db",
+            "border_color": "black",
+            "frame": "2015",
+            "security_stamp": "arena",
+            "full_art": false,
+            "textless": false,
+            "booster": false,
+            "story_spotlight": false,
+            "promo_types": [
+                "rebalanced",
+                "alchemy"
+            ],
+            "prices": {
+                "usd": null,
+                "usd_foil": null,
+                "usd_etched": null,
+                "eur": null,
+                "eur_foil": null,
+                "tix": null
+            },
+            "related_uris": {
+                "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DA-Alrund%2527s%2BEpiphany",
+                "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DA-Alrund%2527s%2BEpiphany",
+                "edhrec": "https://edhrec.com/route/?cc=A-Alrund%27s+Epiphany"
+            }
+        },
+        {
+            "object": "card",
+            "id": "5e51f727-5a9b-4bc7-83a9-dbcf1c933e15",
+            "oracle_id": "ddf461b9-a205-4dc7-a9c3-c047b1ff709f",
+            "multiverse_ids": [],
+            "tcgplayer_id": 648730,
+            "cardmarket_id": 842843,
+            "name": "Aang's Journey",
+            "lang": "en",
+            "released_at": "2025-11-21",
+            "uri": "https://api.scryfall.com/cards/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15",
+            "scryfall_uri": "https://scryfall.com/card/tla/1/aangs-journey?utm_source=api",
+            "layout": "normal",
+            "highres_image": true,
+            "image_status": "highres_scan",
+            "image_uris": {
+                "small": "https://cards.scryfall.io/small/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.jpg?1755016261",
+                "normal": "https://cards.scryfall.io/normal/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.jpg?1755016261",
+                "large": "https://cards.scryfall.io/large/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.jpg?1755016261",
+                "png": "https://cards.scryfall.io/png/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.png?1755016261",
+                "art_crop": "https://cards.scryfall.io/art_crop/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.jpg?1755016261",
+                "border_crop": "https://cards.scryfall.io/border_crop/front/5/e/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15.jpg?1755016261"
+            },
+            "mana_cost": "{2}",
+            "cmc": 2,
+            "type_line": "Sorcery — Lesson",
+            "oracle_text": "Kicker {2} (You may pay an additional {2} as you cast this spell.)\nSearch your library for a basic land card. If this spell was kicked, instead search your library for a basic land card and a Shrine card. Reveal those cards, put them into your hand, then shuffle.\nYou gain 2 life.",
+            "colors": [],
+            "color_identity": [],
+            "keywords": [
+                "Kicker"
+            ],
+            "legalities": {
+                "standard": "not_legal",
+                "future": "not_legal",
+                "historic": "not_legal",
+                "timeless": "not_legal",
+                "gladiator": "not_legal",
+                "pioneer": "not_legal",
+                "modern": "not_legal",
+                "legacy": "not_legal",
+                "pauper": "not_legal",
+                "vintage": "not_legal",
+                "penny": "not_legal",
+                "commander": "not_legal",
+                "oathbreaker": "not_legal",
+                "standardbrawl": "not_legal",
+                "brawl": "not_legal",
+                "alchemy": "not_legal",
+                "paupercommander": "not_legal",
+                "duel": "not_legal",
+                "oldschool": "not_legal",
+                "premodern": "not_legal",
+                "predh": "not_legal"
+            },
+            "games": [
+                "paper",
+                "arena",
+                "mtgo"
+            ],
+            "reserved": false,
+            "game_changer": false,
+            "foil": true,
+            "nonfoil": true,
+            "finishes": [
+                "nonfoil",
+                "foil"
+            ],
+            "oversized": false,
+            "promo": false,
+            "reprint": false,
+            "variation": false,
+            "set_id": "118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+            "set": "tla",
+            "set_name": "Avatar: The Last Airbender",
+            "set_type": "expansion",
+            "set_uri": "https://api.scryfall.com/sets/118f7e64-5caa-4cb7-99a8-184f4d3a7422",
+            "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atla&unique=prints",
+            "scryfall_set_uri": "https://scryfall.com/sets/tla?utm_source=api",
+            "rulings_uri": "https://api.scryfall.com/cards/5e51f727-5a9b-4bc7-83a9-dbcf1c933e15/rulings",
+            "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Addf461b9-a205-4dc7-a9c3-c047b1ff709f&unique=prints",
+            "collector_number": "1",
+            "digital": false,
+            "rarity": "common",
+            "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+            "artist": "Kotakan",
+            "artist_ids": [
+                "81519769-b8a8-4a28-a5c6-a64b1a345495"
+            ],
+            "illustration_id": "3463965d-4666-4b59-943e-81adddcc73f3",
+            "border_color": "black",
+            "frame": "2015",
+            "full_art": false,
+            "textless": false,
+            "booster": false,
+            "story_spotlight": false,
+            "promo_types": [
+                "universesbeyond"
+            ],
+            "edhrec_rank": 16339,
+            "prices": {
+                "usd": "0.37",
+                "usd_foil": "1.41",
+                "usd_etched": null,
+                "eur": "0.19",
+                "eur_foil": "0.17",
+                "tix": null
+            },
+            "related_uris": {
+                "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAang%2527s%2BJourney",
+                "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAang%2527s%2BJourney",
+                "edhrec": "https://edhrec.com/route/?cc=Aang%27s+Journey"
+            },
+            "purchase_uris": {
+                "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F648730%3Fpage%3D1",
+                "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=842843&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+                "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Aang%27s+Journey&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+            }
+        },
+        {
+            "object": "card",
+            "id": "c775a7d1-a1f7-460b-b1f4-888006058e15",
+            "oracle_id": "4c445455-5b91-4c22-8b3b-8cff4e97f00a",
+            "multiverse_ids": [
+                580777
+            ],
+            "tcgplayer_id": 448852,
+            "cardmarket_id": 677353,
+            "name": "Aardwolf's Advantage",
+            "lang": "en",
+            "released_at": "2022-10-07",
+            "uri": "https://api.scryfall.com/cards/c775a7d1-a1f7-460b-b1f4-888006058e15",
+            "scryfall_uri": "https://scryfall.com/card/unf/97/aardwolfs-advantage?utm_source=api",
+            "layout": "normal",
+            "highres_image": true,
+            "image_status": "highres_scan",
+            "image_uris": {
+                "small": "https://cards.scryfall.io/small/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.jpg?1679530271",
+                "normal": "https://cards.scryfall.io/normal/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.jpg?1679530271",
+                "large": "https://cards.scryfall.io/large/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.jpg?1679530271",
+                "png": "https://cards.scryfall.io/png/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.png?1679530271",
+                "art_crop": "https://cards.scryfall.io/art_crop/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.jpg?1679530271",
+                "border_crop": "https://cards.scryfall.io/border_crop/front/c/7/c775a7d1-a1f7-460b-b1f4-888006058e15.jpg?1679530271"
+            },
+            "mana_cost": "{2}{R}",
+            "cmc": 3,
+            "type_line": "Sorcery",
+            "oracle_text": "Creatures you control get +2/+0 and gain alpha strike until end of turn. (A creature with alpha strike has first strike as long as it's blocking or being blocked by a creature that comes after it alphabetically.)",
+            "colors": [
+                "R"
+            ],
+            "color_identity": [
+                "R"
+            ],
+            "keywords": [],
+            "legalities": {
+                "standard": "not_legal",
+                "future": "not_legal",
+                "historic": "not_legal",
+                "timeless": "not_legal",
+                "gladiator": "not_legal",
+                "pioneer": "not_legal",
+                "modern": "not_legal",
+                "legacy": "not_legal",
+                "pauper": "not_legal",
+                "vintage": "not_legal",
+                "penny": "not_legal",
+                "commander": "not_legal",
+                "oathbreaker": "not_legal",
+                "standardbrawl": "not_legal",
+                "brawl": "not_legal",
+                "alchemy": "not_legal",
+                "paupercommander": "not_legal",
+                "duel": "not_legal",
+                "oldschool": "not_legal",
+                "premodern": "not_legal",
+                "predh": "not_legal"
+            },
+            "games": [
+                "paper"
+            ],
+            "reserved": false,
+            "game_changer": false,
+            "foil": true,
+            "nonfoil": true,
+            "finishes": [
+                "nonfoil",
+                "foil"
+            ],
+            "oversized": false,
+            "promo": false,
+            "reprint": false,
+            "variation": false,
+            "set_id": "b314f553-8f07-4ba9-96c8-16be7784eff3",
+            "set": "unf",
+            "set_name": "Unfinity",
+            "set_type": "funny",
+            "set_uri": "https://api.scryfall.com/sets/b314f553-8f07-4ba9-96c8-16be7784eff3",
+            "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aunf&unique=prints",
+            "scryfall_set_uri": "https://scryfall.com/sets/unf?utm_source=api",
+            "rulings_uri": "https://api.scryfall.com/cards/c775a7d1-a1f7-460b-b1f4-888006058e15/rulings",
+            "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A4c445455-5b91-4c22-8b3b-8cff4e97f00a&unique=prints",
+            "collector_number": "97",
+            "digital": false,
+            "rarity": "common",
+            "flavor_text": "\"My Abattoir Ghoul deck is unstoppable. Wait, 1996 World Champion?\"\n—Johnny, to Spike",
+            "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+            "artist": "Tomek Larek",
+            "artist_ids": [
+                "9061457f-e55b-4755-9965-715872ff2a70"
+            ],
+            "illustration_id": "046f3885-ba60-4cc1-80d0-be16aa221330",
+            "border_color": "black",
+            "frame": "2015",
+            "security_stamp": "acorn",
+            "full_art": false,
+            "textless": false,
+            "booster": true,
+            "story_spotlight": false,
+            "edhrec_rank": 29969,
+            "prices": {
+                "usd": "0.02",
+                "usd_foil": "0.38",
+                "usd_etched": null,
+                "eur": "0.08",
+                "eur_foil": "0.15",
+                "tix": null
+            },
+            "related_uris": {
+                "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=580777&printed=false",
+                "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAardwolf%2527s%2BAdvantage",
+                "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAardwolf%2527s%2BAdvantage",
+                "edhrec": "https://edhrec.com/route/?cc=Aardwolf%27s+Advantage"
+            },
+            "purchase_uris": {
+                "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F448852%3Fpage%3D1",
+                "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=677353&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+                "cardhoarder": "https://www.cardhoarder.com/cards?affiliate_id=scryfall&data%5Bsearch%5D=Aardwolf%27s+Advantage&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+            }
+        },
+        {
+            "object": "card",
+            "id": "942cf220-472c-48f6-8f60-993939ea5ab8",
+            "oracle_id": "8adbba6e-03ef-4278-aec5-8a4496b377a8",
+            "multiverse_ids": [
+                4635
+            ],
+            "mtgo_id": 9991,
+            "mtgo_foil_id": 9992,
+            "tcgplayer_id": 5451,
+            "cardmarket_id": 8736,
+            "name": "Abandon Hope",
+            "lang": "en",
+            "released_at": "1997-10-14",
+            "uri": "https://api.scryfall.com/cards/942cf220-472c-48f6-8f60-993939ea5ab8",
+            "scryfall_uri": "https://scryfall.com/card/tmp/107/abandon-hope?utm_source=api",
+            "layout": "normal",
+            "highres_image": true,
+            "image_status": "highres_scan",
+            "image_uris": {
+                "small": "https://cards.scryfall.io/small/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.jpg?1562055436",
+                "normal": "https://cards.scryfall.io/normal/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.jpg?1562055436",
+                "large": "https://cards.scryfall.io/large/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.jpg?1562055436",
+                "png": "https://cards.scryfall.io/png/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.png?1562055436",
+                "art_crop": "https://cards.scryfall.io/art_crop/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.jpg?1562055436",
+                "border_crop": "https://cards.scryfall.io/border_crop/front/9/4/942cf220-472c-48f6-8f60-993939ea5ab8.jpg?1562055436"
+            },
+            "mana_cost": "{X}{1}{B}",
+            "cmc": 2,
+            "type_line": "Sorcery",
+            "oracle_text": "As an additional cost to cast this spell, discard X cards.\nLook at target opponent's hand and choose X cards from it. That player discards those cards.",
+            "colors": [
+                "B"
+            ],
+            "color_identity": [
+                "B"
+            ],
+            "keywords": [],
+            "legalities": {
+                "standard": "not_legal",
+                "future": "not_legal",
+                "historic": "not_legal",
+                "timeless": "not_legal",
+                "gladiator": "not_legal",
+                "pioneer": "not_legal",
+                "modern": "not_legal",
+                "legacy": "legal",
+                "pauper": "not_legal",
+                "vintage": "legal",
+                "penny": "not_legal",
+                "commander": "legal",
+                "oathbreaker": "legal",
+                "standardbrawl": "not_legal",
+                "brawl": "not_legal",
+                "alchemy": "not_legal",
+                "paupercommander": "not_legal",
+                "duel": "legal",
+                "oldschool": "not_legal",
+                "premodern": "legal",
+                "predh": "legal"
+            },
+            "games": [
+                "paper",
+                "mtgo"
+            ],
+            "reserved": false,
+            "game_changer": false,
+            "foil": false,
+            "nonfoil": true,
+            "finishes": [
+                "nonfoil"
+            ],
+            "oversized": false,
+            "promo": false,
+            "reprint": false,
+            "variation": false,
+            "set_id": "10df3a67-178e-4363-8668-34f0e6edf2a7",
+            "set": "tmp",
+            "set_name": "Tempest",
+            "set_type": "expansion",
+            "set_uri": "https://api.scryfall.com/sets/10df3a67-178e-4363-8668-34f0e6edf2a7",
+            "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atmp&unique=prints",
+            "scryfall_set_uri": "https://scryfall.com/sets/tmp?utm_source=api",
+            "rulings_uri": "https://api.scryfall.com/cards/942cf220-472c-48f6-8f60-993939ea5ab8/rulings",
+            "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A8adbba6e-03ef-4278-aec5-8a4496b377a8&unique=prints",
+            "collector_number": "107",
+            "digital": false,
+            "rarity": "uncommon",
+            "flavor_text": "As Gerrard's form vanished into the maw of trees, Hanna mouthed a silent plea, mourning a crushed dream.",
+            "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+            "artist": "Alan Pollack",
+            "artist_ids": [
+                "70c20ea3-5ad6-4082-a337-6e994ae5828e"
+            ],
+            "illustration_id": "6f52d34b-b8c6-4120-a786-d2162c3a2af3",
+            "border_color": "black",
+            "frame": "1997",
+            "full_art": false,
+            "textless": false,
+            "booster": true,
+            "story_spotlight": false,
+            "edhrec_rank": 21301,
+            "penny_rank": 10971,
+            "prices": {
+                "usd": "0.26",
+                "usd_foil": null,
+                "usd_etched": null,
+                "eur": "0.22",
+                "eur_foil": null,
+                "tix": "0.04"
+            },
+            "related_uris": {
+                "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=4635&printed=false",
+                "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbandon%2BHope",
+                "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbandon%2BHope",
+                "edhrec": "https://edhrec.com/route/?cc=Abandon+Hope"
+            },
+            "purchase_uris": {
+                "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F5451%3Fpage%3D1",
+                "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=8736&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+                "cardhoarder": "https://www.cardhoarder.com/cards/9991?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+            }
+        },
+        {
+            "object": "card",
+            "id": "983da138-f0f5-46c4-90c2-d3c34cc37d1f",
+            "oracle_id": "5404c6a5-399d-4237-b03c-41b6a1b79050",
+            "multiverse_ids": [
+                534903
+            ],
+            "mtgo_id": 93220,
+            "arena_id": 78474,
+            "tcgplayer_id": 248251,
+            "cardmarket_id": 575051,
+            "name": "Abandon the Post",
+            "lang": "en",
+            "released_at": "2021-09-24",
+            "uri": "https://api.scryfall.com/cards/983da138-f0f5-46c4-90c2-d3c34cc37d1f",
+            "scryfall_uri": "https://scryfall.com/card/mid/127/abandon-the-post?utm_source=api",
+            "layout": "normal",
+            "highres_image": true,
+            "image_status": "highres_scan",
+            "image_uris": {
+                "small": "https://cards.scryfall.io/small/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.jpg?1634350355",
+                "normal": "https://cards.scryfall.io/normal/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.jpg?1634350355",
+                "large": "https://cards.scryfall.io/large/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.jpg?1634350355",
+                "png": "https://cards.scryfall.io/png/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.png?1634350355",
+                "art_crop": "https://cards.scryfall.io/art_crop/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.jpg?1634350355",
+                "border_crop": "https://cards.scryfall.io/border_crop/front/9/8/983da138-f0f5-46c4-90c2-d3c34cc37d1f.jpg?1634350355"
+            },
+            "mana_cost": "{1}{R}",
+            "cmc": 2,
+            "type_line": "Sorcery",
+            "oracle_text": "Up to two target creatures can't block this turn.\nFlashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+            "colors": [
+                "R"
+            ],
+            "color_identity": [
+                "R"
+            ],
+            "keywords": [
+                "Flashback"
+            ],
+            "legalities": {
+                "standard": "not_legal",
+                "future": "not_legal",
+                "historic": "legal",
+                "timeless": "legal",
+                "gladiator": "legal",
+                "pioneer": "legal",
+                "modern": "legal",
+                "legacy": "legal",
+                "pauper": "legal",
+                "vintage": "legal",
+                "penny": "not_legal",
+                "commander": "legal",
+                "oathbreaker": "legal",
+                "standardbrawl": "not_legal",
+                "brawl": "legal",
+                "alchemy": "not_legal",
+                "paupercommander": "legal",
+                "duel": "legal",
+                "oldschool": "not_legal",
+                "premodern": "not_legal",
+                "predh": "not_legal"
+            },
+            "games": [
+                "arena",
+                "paper",
+                "mtgo"
+            ],
+            "reserved": false,
+            "game_changer": false,
+            "foil": true,
+            "nonfoil": true,
+            "finishes": [
+                "nonfoil",
+                "foil"
+            ],
+            "oversized": false,
+            "promo": false,
+            "reprint": false,
+            "variation": false,
+            "set_id": "44b8eb8f-fa23-401a-98b5-1fbb9871128e",
+            "set": "mid",
+            "set_name": "Innistrad: Midnight Hunt",
+            "set_type": "expansion",
+            "set_uri": "https://api.scryfall.com/sets/44b8eb8f-fa23-401a-98b5-1fbb9871128e",
+            "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amid&unique=prints",
+            "scryfall_set_uri": "https://scryfall.com/sets/mid?utm_source=api",
+            "rulings_uri": "https://api.scryfall.com/cards/983da138-f0f5-46c4-90c2-d3c34cc37d1f/rulings",
+            "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A5404c6a5-399d-4237-b03c-41b6a1b79050&unique=prints",
+            "collector_number": "127",
+            "digital": false,
+            "rarity": "common",
+            "flavor_text": "You don't have to outrun the werewolf; you only have to outrun your fellow guard.",
+            "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+            "artist": "Zoltan Boros",
+            "artist_ids": [
+                "1885e6cb-c827-4896-994e-3d0a027d602f"
+            ],
+            "illustration_id": "f17880e3-33fd-4b9a-8a97-56f0be4a8d4c",
+            "border_color": "black",
+            "frame": "2015",
+            "full_art": false,
+            "textless": false,
+            "booster": true,
+            "story_spotlight": false,
+            "edhrec_rank": 16398,
+            "penny_rank": 15393,
+            "prices": {
+                "usd": "0.04",
+                "usd_foil": "0.13",
+                "usd_etched": null,
+                "eur": "0.03",
+                "eur_foil": "0.17",
+                "tix": "0.03"
+            },
+            "related_uris": {
+                "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=534903&printed=false",
+                "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAbandon%2Bthe%2BPost",
+                "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAbandon%2Bthe%2BPost",
+                "edhrec": "https://edhrec.com/route/?cc=Abandon+the+Post"
+            },
+            "purchase_uris": {
+                "tcgplayer": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F248251%3Fpage%3D1",
+                "cardmarket": "https://www.cardmarket.com/en/Magic/Products?idProduct=575051&referrer=scryfall&utm_campaign=card_prices&utm_medium=text&utm_source=scryfall",
+                "cardhoarder": "https://www.cardhoarder.com/cards/93220?affiliate_id=scryfall&ref=card-profile&utm_campaign=affiliate&utm_medium=card&utm_source=scryfall"
+            }
+        }
+    ]
+}
