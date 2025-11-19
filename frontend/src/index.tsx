@@ -11,14 +11,22 @@ const root = ReactDOM.createRoot(
 );
 
 const serverUrl = "http://localhost:8080";
+const domain : string = "dev-40b57ggv2va488vi.us.auth0.com";
+const clientId : string = "9BYw8qxhorXhGIp9Zlbpi7KnvcoQ728t";
+
+const useBackend = true;
+const useBackendRedirect = true;
+
+let backendRedirectUrl = useBackendRedirect ? `${serverUrl}/api/login?redirect=${window.location.origin}` : `${serverUrl}/api/login`;
+let redirectUri = useBackend ? backendRedirectUrl : window.location.origin;
 
 root.render(
   <React.StrictMode>
     <Auth0Provider
-      domain="dev-40b57ggv2va488vi.us.auth0.com"
-      clientId="9BYw8qxhorXhGIp9Zlbpi7KnvcoQ728t"
+      domain={domain}
+      clientId={clientId}
       authorizationParams={{
-        redirect_uri: `${serverUrl}/api/login?redirect=${window.location.origin}`
+        redirect_uri: window.location.origin // redirectUri
       }}
     >
       <BrowserRouter>

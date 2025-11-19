@@ -1,6 +1,10 @@
 import './App.css';
+import { useAuth } from "./hooks/useAuth";
+
+import { useAuth0, User } from "@auth0/auth0-react";
+import { useEffect } from 'react';
+
 //import { BarChart } from '@mui/x-charts/BarChart';
-import { useAuth0 } from "@auth0/auth0-react";
 import { Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SendIcon from '@mui/icons-material/Send';
@@ -12,9 +16,8 @@ import { DEFAULT_CARDS } from './data/cards';
 import type { Card } from './data/cards';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 
-
 function App() {
-  const { user, isAuthenticated, loginWithRedirect, logout } = useAuth0();
+  const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
   const [cards, setCards] = useState<Card[]>([]);
   const navigate = useNavigate();
 
@@ -36,37 +39,41 @@ function App() {
     navigate('/');
   };
 
-  //if (!isAuthenticated) return <button onClick={() => loginWithRedirect()}>Login</button>;
+  if (isLoading) return <p>Loading...</p>;
+
+  const homeElement = !isAuthenticated ? (
+    <div style={{ padding: 20 }}>
+      <p>You are not logged in. Please log in to continue.</p>
+      <Button variant="contained" onClick={() => LoginUser()}>Login</Button>
+    </div>
+  ) : (
+    <div className="page">
+      <>
+        <h2>Welcome to the Deck manager, {user?.name}</h2>
+        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
+      </>
+
+      <>
+        <p>Get a random deck to edit or start from scratch with a new deck</p>
+      </>
+
+      <div className='button-group'>
+
+        <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleGetRandomDeck}>
+          Get random deck
+        </Button>
+        <Button variant="contained" startIcon={<AddCircleOutlineIcon />}>
+          Create new deck
+        </Button>
+
+      </div>
+    </div>
+  );
 
   return (
     <Routes>
-      <Route path="/" element={(
-        <div className="page">
-          <>
-            <h2>Welcome to the Deck manager, {user?.name}</h2>
-            <Button variant='contained' onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}>Logout</Button>
-          </>
-
-          <>
-            <p>Get a random deck to edit or start from scratch with a new deck</p>
-          </>
-
-          <div className='button-group'>
-
-            <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleGetRandomDeck}>
-              Get random deck
-            </Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />}>
-              Create new deck
-            </Button>
-
-          </div>
-        </div>
-      )} />
-
-      <Route path="/deck" element={(
-        <DeckPage cards={cards} onBack={handleBack} onDelete={handleDeleteDeck} />
-      )} />
+      <Route path="/" element={homeElement} />
+      <Route path="/deck" element={<DeckPage cards={cards} onBack={handleBack} onDelete={handleDeleteDeck} />} />
     </Routes>
   );
 }

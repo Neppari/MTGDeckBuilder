@@ -1,0 +1,35 @@
+.buttons-container{
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    flex-direction: row;
+    width: 90%;
+    margin-top: 10px;
+    
+}
+
+.buttons-container Button{
+    margin: 5px;
+    padding: 2px;
+    font-size: 12px;
+    text-transform: none;
+}
+
+.chart-heading-container{
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    
+}
+
+.chart-heading-container p,
+.chart-heading-container h3{
+    margin: 1px;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+}
+.chart-heading-container p{
+    font-size: 14px;
+    color: gray;
+}
