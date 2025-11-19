@@ -15,6 +15,10 @@ import DeckPage from './DeckPage';
 import { DEFAULT_CARDS } from './data/cards';
 import type { Card } from './data/cards';
 import { Routes, Route, useNavigate } from 'react-router-dom';
+import SorceryData from './ScryfallTestData/Types/5SorceryObjects.json';
+import InstantData from './ScryfallTestData/Types/5InstantObjects.json';
+import PlaneswalkerData from './ScryfallTestData/Types/5PlaneswalkerObjects.json';
+import { mapScryfallList } from './data/scryfallAdapter';
 
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
@@ -22,8 +26,20 @@ function App() {
   const navigate = useNavigate();
 
   const handleGetRandomDeck = () => {
-    // Shuffle and get random subset of cards
-    const shuffled = [...DEFAULT_CARDS].sort(() => Math.random() - 0.5);
+    // Build a pool from Scryfall test data (Planeswalker, Sorcery, Instant)
+    const raw = [
+      ...(PlaneswalkerData?.data ?? []),
+      ...(SorceryData?.data ?? []),
+      ...(InstantData?.data ?? []),
+    ];
+
+    const scryCards = mapScryfallList(raw);
+
+    // Optionally include your default cards as well (comment/uncomment as needed)
+    const pool: Card[] = [...scryCards /*, ...DEFAULT_CARDS */];
+
+    // Shuffle and pick 3-5 cards
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
     const randomCount = Math.floor(Math.random() * 3) + 3; // Get 3-5 random cards
     setCards(shuffled.slice(0, randomCount));
     navigate('/deck');
