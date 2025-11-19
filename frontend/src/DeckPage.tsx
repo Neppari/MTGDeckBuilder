@@ -3,6 +3,7 @@ import { Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import type { Card } from './data/cards';
+import Chart from './Components/Charts/Charts';
 
 interface DeckPageProps {
   cards: Card[];
@@ -25,8 +26,15 @@ const DeckPage: React.FC<DeckPageProps> = ({ cards, onBack, onDelete }) => {
             </Button>
           </div>
         </div>
+                {/* Deck analytics / charts */}
+        <div style={{ marginTop: 32 }}>
+          <h3>Deck analytics</h3>
+          <Chart />
+        </div>
 
-        <div className='cards-grid' style={{ marginTop: 16 }}>
+
+        <h3 style={{ marginTop: 16 }}>Cards</h3>
+        <div className='cards-grid' style={{ marginTop: 8 }}>
           {cards.map((card) => (
             <div key={card.id} className='card'>
               <h4>{card.name}</h4>
@@ -36,6 +44,8 @@ const DeckPage: React.FC<DeckPageProps> = ({ cards, onBack, onDelete }) => {
             </div>
           ))}
         </div>
+
+
       </div>
     </div>
   );
