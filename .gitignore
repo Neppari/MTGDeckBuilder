@@ -33,9 +33,6 @@ out/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
-.vscode/
-
 # dependencies
 */node_modules
 */.pnp
@@ -59,3 +56,6 @@ yarn-debug.log*
 yarn-error.log*
 
 frontend/.env
+
+*/.env
+.env
