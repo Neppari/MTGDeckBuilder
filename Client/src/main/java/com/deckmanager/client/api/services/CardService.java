@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpMethod;
 
+import com.deckmanager.client.dto.CardDto;
 import com.deckmanager.client.api.endpoints.CardEndpoints;
 import com.deckmanager.client.api.endpoints.UserEndpoints;
-import com.deckmanager.client.dto.CardDto;
 
 @Service
 public class CardService {

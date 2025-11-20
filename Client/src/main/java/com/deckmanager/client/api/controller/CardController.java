@@ -1,9 +1,9 @@
 package com.deckmanager.client.api.controller;
 
+import com.deckmanager.client.dto.CardDto;
 import com.deckmanager.client.api.endpoints.CardEndpoints;
 import com.deckmanager.client.api.endpoints.DeckEndpoints;
 import com.deckmanager.client.api.services.CardService;
-import com.deckmanager.client.dto.CardDto;
 
 import java.util.UUID;
 

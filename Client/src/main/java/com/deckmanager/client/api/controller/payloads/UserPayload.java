@@ -1,7 +1,6 @@
 package com.deckmanager.client.api.controller.payloads;
 
 import com.deckmanager.client.dto.UserDto;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 

@@ -29,4 +29,8 @@ public class CardModel {
     public String getCardName() {
         return cardName;
     }
+
+    public String getScryfallId() {
+        return scryfallId;
+    }
 }

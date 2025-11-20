@@ -1,3 +1,4 @@
+
 package com.deckmanager.server.api.controller.payloads;
 
 import com.deckmanager.server.api.dto.UserDto;
