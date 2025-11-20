@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import com.deckmanager.client.api.endpoints.DeckEndpoints;
 import com.deckmanager.client.dto.DeckDto;
+import com.deckmanager.client.api.endpoints.DeckEndpoints;
 
 @Service
 public class DeckService {

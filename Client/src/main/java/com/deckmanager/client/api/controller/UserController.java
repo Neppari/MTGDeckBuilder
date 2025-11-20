@@ -1,11 +1,11 @@
 package com.deckmanager.client.api.controller;
 
-import com.deckmanager.client.api.controller.payloads.UserPayload;
-import com.deckmanager.client.api.endpoints.UserEndpoints;
-import com.deckmanager.client.api.services.UserService;
 import com.deckmanager.client.dto.DeckDto;
 import com.deckmanager.client.dto.SessionDataDto;
 import com.deckmanager.client.dto.UserDto;
+import com.deckmanager.client.api.controller.payloads.UserPayload;
+import com.deckmanager.client.api.endpoints.UserEndpoints;
+import com.deckmanager.client.api.services.UserService;
 
 import java.util.UUID;
 

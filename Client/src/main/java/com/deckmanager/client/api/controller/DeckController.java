@@ -1,8 +1,8 @@
 package com.deckmanager.client.api.controller;
 
+import com.deckmanager.client.dto.DeckDto;
 import com.deckmanager.client.api.endpoints.DeckEndpoints;
 import com.deckmanager.client.api.services.DeckService;
-import com.deckmanager.client.dto.DeckDto;
 
 import java.util.UUID;
 

@@ -1,5 +1,10 @@
 package com.deckmanager.server.api.controller;
 
+import com.deckmanager.server.api.controller.payloads.UserPayload;
+import com.deckmanager.server.api.dto.UserDto;
+import com.deckmanager.server.api.services.UserService;
+import com.deckmanager.server.api.endpoints.UserEndpoints;
+
 import java.util.UUID;
 
 import org.springframework.web.bind.annotation.*;

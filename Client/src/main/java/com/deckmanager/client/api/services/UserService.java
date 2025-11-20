@@ -9,11 +9,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.deckmanager.client.api.controller.payloads.UserPayload;
-import com.deckmanager.client.api.endpoints.UserEndpoints;
 import com.deckmanager.client.dto.DeckDto;
 import com.deckmanager.client.dto.SessionDataDto;
 import com.deckmanager.client.dto.UserDto;
+import com.deckmanager.client.api.controller.payloads.UserPayload;
+import com.deckmanager.client.api.endpoints.UserEndpoints;
 
 import org.springframework.web.client.RestTemplate;
 

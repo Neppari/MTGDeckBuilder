@@ -1,10 +1,10 @@
 package com.deckmanager.server.api.services;
 
-import com.deckmanager.server.database.models.CardModel;
-import com.deckmanager.server.database.repository.CardRepository;
 import com.deckmanager.server.api.dto.CardDto;
 import com.deckmanager.server.api.endpoints.ScryfallEndpoints;
 import com.deckmanager.server.api.services.exception.CardServiceException;
+import com.deckmanager.server.database.models.CardModel;
+import com.deckmanager.server.database.repository.CardRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
