@@ -20,6 +20,9 @@ E.g. `#1234 Add button to UI for creating new deck`
 - For both the Client and the Server projects you need the [JDK 21](https://www.oracle.com/java/technologies/downloads/#jdk21) installed.
 - For running the React frontend you need to have [node and npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed.
 
+TODO: postgreSQL
+TODO: file for running the application locally and installing the necessary components?
+
 Each part of the application can be run independantly but are required for the application to work fully.
 For example, if you want to build a new REST API within the Client project, you can only start that one.
 
@@ -32,7 +35,8 @@ Server:
 > cd Server  
 > gradlew.bat bootRun
 
-Frontend (NOTE: you might need to run `npm install` to install the required dependencies):
+Frontend:
+> npm install
 > cd frontend  
 > npm start
 
