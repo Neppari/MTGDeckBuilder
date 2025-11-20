@@ -1,0 +1,91 @@
+package com.deckmanager.server.api.services;
+
+import com.deckmanager.server.database.models.CardModel;
+import com.deckmanager.server.database.repository.CardRepository;
+import com.deckmanager.server.api.dto.CardDto;
+import com.deckmanager.server.api.endpoints.ScryfallEndpoints;
+import com.deckmanager.server.api.services.exception.CardServiceException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Map;
+
+@Service
+public class CardService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CardService.class);
+
+    private final RestTemplate restTemplate;
+    private final CardRepository cardRepository;
+
+    public CardService(RestTemplate restTemplate, CardRepository cardRepository) {
+        this.restTemplate = restTemplate;
+        this.cardRepository = cardRepository;
+    }
+
+    // TODO: When to get from Scryfall and when from our own db?
+
+    /*
+     * Retrieves a card by its exact name.
+     * @param exactName The exact name of the card to retrieve.
+     * @return The retrieved card.
+     */
+    public CardDto getCardByExactName(String exactName) {
+        return fetchCard(ScryfallEndpoints.CARD_BY_NAME_URL, Map.of("name", exactName),
+                "Card not found for name '%s'".formatted(exactName));
+    }
+
+    /*
+     * Retrieves a card by its ID.
+     * @param scryfallId The ID of the card to retrieve.
+     * @return The retrieved card.
+     */
+    public CardDto getCardById(String scryfallId) {
+        return fetchCard(ScryfallEndpoints.CARD_BY_ID_URL, Map.of("id", scryfallId),
+                "Card not found for id '%s'".formatted(scryfallId));
+    }
+
+    private CardDto fetchCard(String url, Map<String, ?> uriVariables, String notFoundMessage) {
+        try {
+            return restTemplate.getForObject(url, CardDto.class, uriVariables);
+        } catch (HttpClientErrorException ex) {
+            if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+                throw new CardServiceException(notFoundMessage, HttpStatus.NOT_FOUND, ex);
+            }
+            LOGGER.error("Failed request to Scryfall (client error): {}", ex.getMessage(), ex);
+            throw new CardServiceException("Client error while calling Scryfall",
+                    HttpStatus.BAD_GATEWAY, ex);
+        } catch (RestClientResponseException ex) {
+            LOGGER.error("Failed request to Scryfall (response error): {}", ex.getMessage(), ex);
+            throw new CardServiceException("Error while calling Scryfall",
+                    HttpStatus.BAD_GATEWAY, ex);
+        }
+    }
+
+    /*
+     * Deletes a card by its Scryfall ID.
+     * @param scryfallId The Scryfall ID of the card to be deleted.
+     */
+    public void deleteCardById(String scryfallId) {
+        LOGGER.info("Request to delete card with id '{}'", scryfallId);
+
+        CardModel model = cardRepository.findByScryfallId(scryfallId);
+        if (model == null) {
+            LOGGER.debug("No card found with id '{}'", scryfallId);
+            throw new CardServiceException(
+                    "No card found with id '%s'".formatted(scryfallId),
+                    HttpStatus.NOT_FOUND);
+        }
+        cardRepository.delete(model);
+
+        LOGGER.info("Successfully deleted card with id '{}'", scryfallId);
+    }
+}
+
+

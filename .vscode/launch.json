@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "command": "cd frontend & npm install & npm start",
+      "name": "Run frontend",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
+      "type": "java",
+      "name": "Run Server",
+      "request": "launch",
+      "mainClass": "com.deckmanager.server.Program",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "java",
+      "name": "Run Client",
+      "request": "launch",
+      "mainClass": "com.deckmanager.client.Program",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
