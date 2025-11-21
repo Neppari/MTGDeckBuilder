@@ -8,18 +8,19 @@ This repository is meant for storing the work for a group assignment in the Soft
 ### Running the application
 
 NOTE: When accessing the frontend, you can use these credentials when logging in:
-> Email: test.user@gmail.com
+> Email: test.user@gmail.com  
 > Password: test123
 
 #### Required dependencies
 - For both the Client and the Server projects you need the [JDK 21](https://www.oracle.com/java/technologies/downloads/#jdk21) installed.
 - For running the React frontend you need to have [node and npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) installed.
-- [postgreSQL](https://www.postgresql.org/download/)
 
-The server requires setting up the .env using the credentials from the postgreSQL installation.
+The server can be run locally using [postgreSQL](https://www.postgresql.org/download/) or using developer credentials from [Aiven](https://aiven.io/).
+
+The server requires setting up the .env using the credentials for postgreSQL.  
 NOTE: These may differ based on the installation wizard of postgres, but these should be default.
-> DB_URL=jdbc:postgresql://localhost:5432/mydb
-> DB_USER=postgres
+> DB_URL=jdbc:postgresql://localhost:5432/mydb  
+> DB_USER=postgres  
 > DB_PASSWORD={Your postgreSQL Database Password}
 
 TODO: file for running the application locally and installing the necessary components?
@@ -29,7 +30,7 @@ For example, if you want to build a new REST API within the Client project, you 
 
 #### Running through the commandline
 
-You can run each component in the terminal as follows assuming for each component you are in the root of this repository.
+You can run each component in the terminal as follows assuming for each component you are in the root of this repository.  
 NOTE: running these commands may depend on the environment you are running. You may need to use `./` e.g. when running `./gradlew.bat bootRun`
 Client: 
 > cd Client  
