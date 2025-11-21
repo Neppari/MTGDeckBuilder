@@ -18,6 +18,11 @@ repositories {
 	mavenCentral()
 }
 
+springBoot {
+	// Explicitly set the main class to avoid ambiguity when multiple candidates are found
+	mainClass = 'com.deckmanager.server.Program'
+}
+
 dependencies {
 	// --- Spring Boot REST API enablers ---
 	implementation 'org.springframework.boot:spring-boot-starter-web'
