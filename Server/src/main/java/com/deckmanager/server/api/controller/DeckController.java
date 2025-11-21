@@ -49,6 +49,12 @@ public class DeckController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @GetMapping("/random")
+    public ResponseEntity<DeckDto> getRandomDeck() {
+        DeckDto randomDeck = deckService.getRandomDeck();
+        return ResponseEntity.ok(randomDeck);
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<DeckDto> update(@PathVariable UUID id, @RequestBody DeckDto deck) {
         return deckService.update(id, deck)

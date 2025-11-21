@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 public class DeckService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeckService.class);
+    private static final int RANDOM_DECK_SIZE = 20;
 
     private final DeckRepository deckRepository;
     private final CardService cardService;
@@ -78,6 +79,26 @@ public class DeckService {
     public DeckDto createRandom(DeckDto deck) {
         DeckDto hydrated = new DeckDto(deck.getName(), hydrateCards(deck.getCards()));
         return hydrated;
+    }
+
+    /*
+     * Creates a deck of randomly selected cards from Scryfall.
+     * @return A deck DTO containing 20 random cards.
+     */
+    public DeckDto getRandomDeck() {
+        LOGGER.info("Creating random deck with {} cards", RANDOM_DECK_SIZE);
+        List<CardDto> randomCards = new ArrayList<>(RANDOM_DECK_SIZE);
+
+        for (int i = 0; i < RANDOM_DECK_SIZE; i++) {
+            randomCards.add(cardService.getRandomCard());
+        }
+
+        DeckDto deck = new DeckDto();
+        deck.setName("Random Deck");
+        deck.setCards(randomCards);
+
+        LOGGER.debug("Created random deck with {} cards", randomCards.size());
+        return deck;
     }
 
     /*

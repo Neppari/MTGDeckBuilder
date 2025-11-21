@@ -51,6 +51,28 @@ public class CardService {
                 "Card not found for id '%s'".formatted(scryfallId));
     }
 
+    /*
+     * Retrieves a random card from Scryfall.
+     * @return A randomly selected card.
+     */
+    public CardDto getRandomCard() {
+        try {
+            return restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
+        } catch (HttpClientErrorException ex) {
+            if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
+                throw new CardServiceException("Random card not found from Scryfall",
+                        HttpStatus.NOT_FOUND, ex);
+            }
+            LOGGER.error("Failed request to Scryfall (client error): {}", ex.getMessage(), ex);
+            throw new CardServiceException("Client error while calling Scryfall",
+                    HttpStatus.BAD_GATEWAY, ex);
+        } catch (RestClientResponseException ex) {
+            LOGGER.error("Failed request to Scryfall (response error): {}", ex.getMessage(), ex);
+            throw new CardServiceException("Error while calling Scryfall",
+                    HttpStatus.BAD_GATEWAY, ex);
+        }
+    }
+
     private CardDto fetchCard(String url, Map<String, ?> uriVariables, String notFoundMessage) {
         try {
             return restTemplate.getForObject(url, CardDto.class, uriVariables);
@@ -82,7 +104,7 @@ public class CardService {
                     "No card found with id '%s'".formatted(scryfallId),
                     HttpStatus.NOT_FOUND);
         }
-        cardRepository.delete(model);
+        cardRepository.delete(model); //ToDO: no delete function yet?
 
         LOGGER.info("Successfully deleted card with id '{}'", scryfallId);
     }
