@@ -34,11 +34,12 @@ public class UserController {
     {
         // TODO: Validate if the user that is trying to log out is actually the one that is logged in
         // We need to do this to avoid CSRF attacks
-        UUID userId = null; // Placeholder for user ID extraction logic
         SessionDataDto loggedinUserSessionData = userService.getLoggedInUserSession();
+        String loggedInUserAuth0Id = loggedinUserSessionData.getUser().getAuth0Identifier();
+        String requestUserAuth0Id = loggedInUserAuth0Id; // Placeholder for user ID extraction logic
 
-        if (loggedinUserSessionData == null || !loggedinUserSessionData.getUser().getId().equals(userId)) {
-            LOGGER.warn("Attempt to log out a user that is not logged in or does not match the session user. User ID: {}", userId);
+        if (loggedinUserSessionData == null || !loggedInUserAuth0Id.equals(requestUserAuth0Id)) {
+            LOGGER.warn("Attempt to log out a user that is not logged in or does not match the session user.");
             return ResponseEntity.status(403).body("Invalid logout attempt.");
         }
 

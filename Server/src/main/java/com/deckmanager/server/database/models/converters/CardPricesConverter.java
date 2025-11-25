@@ -12,6 +12,9 @@ public class CardPricesConverter implements AttributeConverter<CardPrices, Strin
 
     @Override
     public String convertToDatabaseColumn(CardPrices attribute) {
+        if (attribute == null) {
+            return null;
+        }
         try {
             return objectMapper.writeValueAsString(attribute);
         } catch (Exception e) {
@@ -21,6 +24,9 @@ public class CardPricesConverter implements AttributeConverter<CardPrices, Strin
 
     @Override
     public CardPrices convertToEntityAttribute(String dbData) {
+        if (dbData == null || dbData.isEmpty()) {
+            return null;
+        }
         try {
             return objectMapper.readValue(dbData, CardPrices.class);
         } catch (Exception e) {
