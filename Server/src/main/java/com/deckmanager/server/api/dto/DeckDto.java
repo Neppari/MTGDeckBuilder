@@ -15,6 +15,7 @@ public class DeckDto {
     private UUID id;
     private String name;
     private List<CardDto> cards = new ArrayList<>();
+    private UUID userId;
 
     public DeckDto() {
     }
@@ -22,6 +23,11 @@ public class DeckDto {
     public DeckDto(DeckModel model) {
         this.id = model.getId();
         this.name = model.getName();
+        this.userId = model.getUser().getId();
+
+        for (var cardModel : model.getCards()) {
+            this.cards.add(new CardDto(cardModel));
+        }
     }
 
     public DeckDto(String name, List<CardDto> cards) {
@@ -53,6 +59,14 @@ public class DeckDto {
         this.cards = cards != null ? new ArrayList<>(cards) : new ArrayList<>();
     }
 
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID ownerId) {
+        this.userId = ownerId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -64,5 +78,15 @@ public class DeckDto {
     @Override
     public int hashCode() {
         return Objects.hash(id, name);
+    }
+
+    @Override
+    public String toString() {
+        return "DeckDto{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", cards=" + cards +
+                ", ownerId=" + userId +
+                '}';
     }
 }

@@ -2,6 +2,7 @@ package com.deckmanager.server;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -17,8 +18,52 @@ public class Program {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Program.class);
 
+    @Value("${spring.datasource.url}")
+    private String datasourceUrl;
+
+    @Value("${spring.datasource.username}")
+    private String datasourceUsername;
+
+    @Value("${spring.datasource.password}")
+    private String datasourcePassword;
+
+
     public static void main(String[] args) {
+
+        if (!validateProperties())
+            return;
+
         SpringApplication.run(Program.class, args);
+    }
+
+    private static boolean validateProperties() {
+        var dbUrl = System.getenv("DB_URL");
+
+        if (dbUrl == null) {
+            System.err.println("❌ ERROR: Missing required environment variable DB_URL");
+            System.exit(1);
+            return false;
+        }
+
+        if (!dbUrl.startsWith("jdbc")) {
+            System.err.println("❌ ERROR: DB_URL must start with 'jdbc'");
+            System.exit(1);
+            return false;
+        }
+
+        if (System.getenv("DB_USER") == null) {
+            System.err.println("❌ ERROR: Missing required environment variable DB_USER");
+            System.exit(1);
+            return false;
+        }
+
+        if (System.getenv("DB_PASSWORD") == null) {
+            System.err.println("❌ ERROR: Missing required environment variable DB_PASSWORD");
+            System.exit(1);
+            return false;
+        }
+
+        return true;
     }
 
     /**

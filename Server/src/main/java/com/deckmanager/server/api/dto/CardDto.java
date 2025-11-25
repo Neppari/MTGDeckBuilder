@@ -1,12 +1,11 @@
 package com.deckmanager.server.api.dto;
 
+import com.deckmanager.server.database.models.CardModel;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Represents a subset of Scryfall's Card response tailored for the API needs.
@@ -17,8 +16,6 @@ import java.util.UUID;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CardDto {
-
-    private UUID id;
 
     /**
      * Scryfall's card UUID.
@@ -80,9 +77,17 @@ public class CardDto {
         this.imageUris = imageUris;
     }
 
-    @JsonIgnore
-    public UUID getId() {
-        return id;
+    public CardDto(CardModel model) {
+        this.scryfallId = model.getScryfallId();
+        this.name = model.getName();
+        this.manaCost = model.getManaCost();
+        this.typeLine = model.getTypeLine();
+        this.oracleText = model.getOracleText();
+        this.setName = model.getSetName();
+        this.rarity = model.getRarity();
+        this.scryfallUri = model.getScryfallUri();
+        this.prices = model.getPrices();
+        this.imageUris = model.getImageUris();
     }
 
     public String getScryfallId() {
@@ -151,5 +156,21 @@ public class CardDto {
     @Override
     public int hashCode() {
         return Objects.hash(scryfallId);
+    }
+
+    @Override
+    public String toString() {
+        return "CardDto{" +
+                "scryfallId='" + scryfallId + '\'' +
+                ", name='" + name + '\'' +
+                ", manaCost='" + manaCost + '\'' +
+                ", typeLine='" + typeLine + '\'' +
+                ", oracleText='" + oracleText + '\'' +
+                ", setName='" + setName + '\'' +
+                ", rarity='" + rarity + '\'' +
+                ", scryfallUri='" + scryfallUri + '\'' +
+                ", prices=" + prices +
+                ", imageUris=" + imageUris +
+                '}';
     }
 }

@@ -142,5 +142,21 @@ public class CardDto {
     public int hashCode() {
         return Objects.hash(scryfallId);
     }
+
+    @Override
+    public String toString() {
+        return "CardDto{" +
+                "scryfallId='" + scryfallId + '\'' +
+                ", name='" + name + '\'' +
+                ", manaCost='" + manaCost + '\'' +
+                ", typeLine='" + typeLine + '\'' +
+                ", oracleText='" + oracleText + '\'' +
+                ", setName='" + setName + '\'' +
+                ", rarity='" + rarity + '\'' +
+                ", scryfallUri='" + scryfallUri + '\'' +
+                ", prices=" + prices +
+                ", imageUris=" + imageUris +
+                '}';
+    }
 }
  

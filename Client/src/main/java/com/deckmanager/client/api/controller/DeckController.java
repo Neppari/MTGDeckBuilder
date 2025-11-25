@@ -6,6 +6,8 @@ import com.deckmanager.client.api.services.DeckService;
 
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(DeckEndpoints.BASE)
 public class DeckController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DeckController.class);
     private final DeckService deckService;
 
     public DeckController(DeckService deckService) {
@@ -27,7 +30,10 @@ public class DeckController {
      */
     @PostMapping
     public ResponseEntity<DeckDto> createDeck(@RequestBody DeckDto deck) {
+        LOGGER.debug("Creating deck: {}", deck);
         DeckDto createdDeck = deckService.createDeck(deck);
+
+        LOGGER.debug("Created deck: {}", createdDeck);
         return new ResponseEntity<>(createdDeck, HttpStatus.CREATED);
     }
 
@@ -37,7 +43,10 @@ public class DeckController {
      */
     @DeleteMapping(DeckEndpoints.WITH_ID)
     public ResponseEntity<String> deleteDeck(@PathVariable UUID deckId) {
+        LOGGER.debug("Deleting deck with ID: {}", deckId);
         deckService.deleteDeck(deckId);
+
+        LOGGER.debug("Deleted deck with ID: {}", deckId);
         return new ResponseEntity<>("Sucessfully deleted deck.", HttpStatus.NO_CONTENT);
     }
 
@@ -48,12 +57,15 @@ public class DeckController {
      */
     @GetMapping(DeckEndpoints.WITH_ID)
     public ResponseEntity<DeckDto> getDeck(@PathVariable UUID deckId) {
+        LOGGER.debug("Fetching deck with ID: {}", deckId);
         DeckDto deck = deckService.getDeck(deckId);
-
+        
         if (deck == null) {
+            LOGGER.debug("Deck not found for ID: {}", deckId);
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
+        LOGGER.debug("Fetched deck for ID {}: {}", deckId, deck);
         return new ResponseEntity<>(deck, HttpStatus.OK);
     }
 
@@ -64,7 +76,10 @@ public class DeckController {
      */
     @PutMapping
     public ResponseEntity<DeckDto> updateDeck(@RequestBody DeckDto deck) {
+        LOGGER.debug("Updating deck: {}", deck);
         DeckDto updatedDeck = deckService.updateDeck(deck);
+
+        LOGGER.debug("Updated deck: {}", updatedDeck);
         return new ResponseEntity<>(updatedDeck, HttpStatus.OK);
     }
 }

@@ -8,6 +8,11 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+    // TODO: If access token is missing / invalid, return 401 Unauthorized
+
+    // TODO: Inside the server and client, add a api filter that reads the Authorization header Bearer token and reads the sub (userid)
+    // this id needs to be mapped to the objects stored in the database so we are sure who is able to access a given resource
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http

@@ -4,8 +4,10 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -16,7 +18,6 @@ import com.deckmanager.client.api.endpoints.DeckEndpoints;
 public class DeckService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeckService.class);
-    
     private final RestTemplate restTemplate;
 
     public DeckService(RestTemplate restTemplate) {
@@ -29,12 +30,17 @@ public class DeckService {
      * @return The created deck.
      */
     public DeckDto createDeck(DeckDto deck) {
+        LOGGER.debug("Creating deck: {}", deck);
         ResponseEntity<DeckDto> response = restTemplate.postForEntity(
             DeckEndpoints.getServerBase(),
             deck,
             DeckDto.class
         );
-        return response.getBody();
+        
+        DeckDto createdDeck = response.getBody();
+        LOGGER.debug("Created deck result: {}", createdDeck);
+
+        return createdDeck;
     }
 
     /*
@@ -43,6 +49,7 @@ public class DeckService {
      * @return true if deletion was successful, false otherwise.
      */
     public boolean deleteDeck(UUID deckId) {
+        LOGGER.debug("Deleting deck with ID: {}", deckId);
         String url = DeckEndpoints.getServerBase() + DeckEndpoints.withId(deckId.toString());
         ResponseEntity<Void> response = restTemplate.exchange(
             url,
@@ -50,7 +57,11 @@ public class DeckService {
             null,
             Void.class
         );
-        return response.getStatusCode().is2xxSuccessful();
+
+        boolean success = response.getStatusCode().is2xxSuccessful();
+        LOGGER.debug("Delete deck result for ID {}: {}", deckId, success);
+
+        return success;
     }
 
     /*
@@ -59,12 +70,17 @@ public class DeckService {
      * @return The retrieved deck.
      */
     public DeckDto getDeck(UUID deckId) {
+        LOGGER.debug("Retrieving deck with ID: {}", deckId);
         String url = DeckEndpoints.getServerBase() + DeckEndpoints.withId(deckId.toString());
         ResponseEntity<DeckDto> response = restTemplate.getForEntity(
             url,
             DeckDto.class
         );
-        return response.getBody();
+
+        DeckDto deck = response.getBody();
+        LOGGER.debug("Retrieved deck for ID {}: {}", deckId, deck);
+        
+        return deck;
     }
 
     /*
@@ -72,8 +88,20 @@ public class DeckService {
      * @param deck The deck to update.
      * @return The updated deck.
      */
-    public DeckDto updateDeck(DeckDto deck) {
-        // Implement update logic as needed
-        return deck;
+    public DeckDto updateDeck(@NonNull DeckDto deck) {
+        LOGGER.debug("Updating deck: {}", deck);
+
+        HttpEntity<DeckDto> requestEntity = new HttpEntity<>(deck);
+        ResponseEntity<DeckDto> response = restTemplate.exchange(
+            DeckEndpoints.getServerBase(),
+            HttpMethod.PUT,
+            requestEntity,
+            DeckDto.class
+        );
+
+        DeckDto updatedDeck = response.getBody();
+        LOGGER.debug("Updated deck result: {}", updatedDeck);
+
+        return updatedDeck;
     }
 }

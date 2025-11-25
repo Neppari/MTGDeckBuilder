@@ -1,24 +1,19 @@
 package com.deckmanager.client.api.services;
 
-import java.util.UUID;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.HttpMethod;
 
 import com.deckmanager.client.dto.CardDto;
 import com.deckmanager.client.api.endpoints.CardEndpoints;
-import com.deckmanager.client.api.endpoints.UserEndpoints;
 
 @Service
 public class CardService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CardService.class);
-
     private final RestTemplate restTemplate;
 
     public CardService(RestTemplate restTemplate) {
@@ -26,75 +21,55 @@ public class CardService {
     }
 
     /*
-     * Creates a new card.
-     * @param card The card to be created.
-     * @return The created card.
-     */
-    public CardDto createCard(CardDto card) {
-
-        ResponseEntity<CardDto> response = restTemplate.postForEntity(
-            UserEndpoints.getServerBase(),
-            card,
-            CardDto.class);
-
-        return response.getBody();
-    }
-
-    /*
-     * Deletes a card.
-     * @param cardId The ID of the card to be deleted.
-     * @return true if deletion was successful, false otherwise.
-     */
-    public boolean deleteCard(UUID cardId) {
-        String url = CardEndpoints.getServerBase() + CardEndpoints.withId(cardId.toString());
-        ResponseEntity<Void> response = restTemplate.exchange(
-            url,
-            HttpMethod.DELETE,
-            null,
-            Void.class
-        );
-        return response.getStatusCode().is2xxSuccessful();
-    }
-
-    /*
-     * Retrieves a card by its ID.
-     * @param cardId The ID of the card to retrieve.
-     * @return The retrieved card.
-     */
-    public CardDto getCard(UUID cardId) {
-        ResponseEntity<CardDto> response = restTemplate.getForEntity(
-            CardEndpoints.getServerBase() + CardEndpoints.withId(cardId.toString()),
-            CardDto.class);
-
-        return response.getBody();
-    }
-
-    /*
      * Retrieves a card by its Scryfall ID.
      * @param scryfallId The Scryfall ID of the card to retrieve.
      * @return The retrieved card.
      */
-    public CardDto getCard(String scryfallId) {
+    public CardDto getCardById(String scryfallId) {
+        LOGGER.debug("Retrieving card with Scryfall ID: {}", scryfallId);
+
         ResponseEntity<CardDto> response = restTemplate.getForEntity(
             CardEndpoints.getServerBase() + CardEndpoints.withId(scryfallId),
             CardDto.class);
 
-        return response.getBody();
+        CardDto card = response.getBody();
+        LOGGER.debug("Retrieved card for Scryfall ID {}: {}", scryfallId, card);
+
+        return card;
     }
 
     /*
-     * Updates an existing card.
-     * @param card The card to update.
-     * @return The updated card.
+     * Retrieves a random card.
+     * @return The retrieved random card.
      */
-    public CardDto updateCard(CardDto card) {
-        ResponseEntity<CardDto> response = restTemplate.exchange(
-            CardEndpoints.getServerBase(),
-            HttpMethod.PUT,
-            null,
-            CardDto.class
-        );
+    public CardDto getRandomCard() {
+        LOGGER.debug("Retrieving random card.");
 
-        return response.getBody();
+        ResponseEntity<CardDto> response = restTemplate.getForEntity(
+            CardEndpoints.getServerBase() + CardEndpoints.RANDOM,
+            CardDto.class);
+
+        CardDto card = response.getBody();
+        LOGGER.debug("Retrieved random card: {}", card);
+
+        return card;
+    }
+
+    /*
+     * Retrieves a card by its exact name using Scryfall's exact-name lookup.
+     * @param exactName The exact name of the card to retrieve.
+     * @return The retrieved card.
+     */
+    public CardDto getCardByExactName(String exactName) {
+        LOGGER.debug("Retrieving card with Scryfall ID: {}", exactName);
+
+        ResponseEntity<CardDto> response = restTemplate.getForEntity(
+            CardEndpoints.getServerBase() + CardEndpoints.named(exactName),
+            CardDto.class);
+
+        CardDto card = response.getBody();
+        LOGGER.debug("Retrieved card for Scryfall ID {}: {}", exactName, card);
+
+        return card;
     }
 }
