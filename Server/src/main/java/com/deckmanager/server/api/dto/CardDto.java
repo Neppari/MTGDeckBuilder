@@ -1,9 +1,9 @@
 package com.deckmanager.server.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -12,7 +12,8 @@ import java.util.UUID;
  * Represents a subset of Scryfall's Card response tailored for the API needs.
  *
  * Implemented as an immutable value type: all fields are final and populated
- * via constructor binding.
+ * via constructor binding. Additional fields may be populated by the backend
+ * after deserialization (e.g. MTGJSON price data).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CardDto {
@@ -49,17 +50,24 @@ public class CardDto {
     @JsonProperty("image_uris")
     private final CardImageUris imageUris;
 
+    /**
+     * Additional price information loaded from MTGJSON's AllPricesToday.json
+     * file. This is populated by the backend after fetching the card from
+     * Scryfall and is not part of Scryfall's own response.
+     */
+    private MtgjsonPriceSummary mtgjsonPrices;
+
     @JsonCreator
     public CardDto(@JsonProperty("id") String scryfallId,
-                @JsonProperty("name") String name,
-                @JsonProperty("mana_cost") String manaCost,
-                @JsonProperty("type_line") String typeLine,
-                @JsonProperty("oracle_text") String oracleText,
-                @JsonProperty("set_name") String setName,
-                @JsonProperty("rarity") String rarity,
-                @JsonProperty("scryfall_uri") String scryfallUri,
-                @JsonProperty("prices") CardPrices prices,
-                @JsonProperty("image_uris") CardImageUris imageUris) {
+                   @JsonProperty("name") String name,
+                   @JsonProperty("mana_cost") String manaCost,
+                   @JsonProperty("type_line") String typeLine,
+                   @JsonProperty("oracle_text") String oracleText,
+                   @JsonProperty("set_name") String setName,
+                   @JsonProperty("rarity") String rarity,
+                   @JsonProperty("scryfall_uri") String scryfallUri,
+                   @JsonProperty("prices") CardPrices prices,
+                   @JsonProperty("image_uris") CardImageUris imageUris) {
         this.scryfallId = scryfallId;
         this.name = name;
         this.manaCost = manaCost;
@@ -115,6 +123,21 @@ public class CardDto {
 
     public CardImageUris getImageUris() {
         return imageUris;
+    }
+
+    /**
+     * Returns additional MTGJSON-based pricing information, if available.
+     */
+    public MtgjsonPriceSummary getMtgjsonPrices() {
+        return mtgjsonPrices;
+    }
+
+    /**
+     * Attaches MTGJSON price data to this card. This is used by the backend
+     * after fetching the card from Scryfall.
+     */
+    public void setMtgjsonPrices(MtgjsonPriceSummary mtgjsonPrices) {
+        this.mtgjsonPrices = mtgjsonPrices;
     }
 
     @Override

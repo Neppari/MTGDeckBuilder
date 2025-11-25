@@ -1,6 +1,7 @@
 package com.deckmanager.server.api.services;
 
 import com.deckmanager.server.api.dto.CardDto;
+import com.deckmanager.server.api.dto.MtgjsonPriceSummary;
 import com.deckmanager.server.api.endpoints.ScryfallEndpoints;
 import com.deckmanager.server.api.services.exception.CardServiceException;
 import com.deckmanager.server.database.models.CardModel;
@@ -23,10 +24,14 @@ public class CardService {
 
     private final RestTemplate restTemplate;
     private final CardRepository cardRepository;
+    private final MtgjsonPriceService mtgjsonPriceService;
 
-    public CardService(RestTemplate restTemplate, CardRepository cardRepository) {
+    public CardService(RestTemplate restTemplate,
+                       CardRepository cardRepository,
+                       MtgjsonPriceService mtgjsonPriceService) {
         this.restTemplate = restTemplate;
         this.cardRepository = cardRepository;
+        this.mtgjsonPriceService = mtgjsonPriceService;
     }
 
     // TODO: When to get from Scryfall and when from our own db?
@@ -75,7 +80,17 @@ public class CardService {
 
     private CardDto fetchCard(String url, Map<String, ?> uriVariables, String notFoundMessage) {
         try {
-            return restTemplate.getForObject(url, CardDto.class, uriVariables);
+            CardDto card = restTemplate.getForObject(url, CardDto.class, uriVariables);
+            if (card != null) {
+                // NOTE: This assumes the card identifier used in AllPricesToday.json
+                // matches the Scryfall ID we have here. If AllPricesToday is keyed
+                // by a different UUID (MTGJSON's own UUID), you can instead feed that
+                // identifier into this lookup.
+                MtgjsonPriceSummary extraPrices =
+                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                card.setMtgjsonPrices(extraPrices);
+            }
+            return card;
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException(notFoundMessage, HttpStatus.NOT_FOUND, ex);
