@@ -2,13 +2,21 @@ package com.deckmanager.server.api.services;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import com.deckmanager.server.api.dto.CardDto;
 import com.deckmanager.server.api.dto.DeckDto;
+
+import com.deckmanager.server.database.models.CardModel;
 import com.deckmanager.server.database.models.DeckModel;
+import com.deckmanager.server.database.models.UserModel;
+
+import com.deckmanager.server.database.repository.CardRepository;
 import com.deckmanager.server.database.repository.DeckRepository;
+import com.deckmanager.server.database.repository.UserRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +31,17 @@ public class DeckService {
     private static final int RANDOM_DECK_SIZE = 20;
 
     private final DeckRepository deckRepository;
+    private final CardRepository cardRepository;
+    private final UserRepository userRepository;
+
     private final CardService cardService;
 
-    public DeckService(CardService cardService, DeckRepository cardRepository) {
+    public DeckService(CardRepository cardRepository, DeckRepository deckRepository, UserRepository userRepository, CardService cardService) {
+        this.cardRepository = cardRepository;
+        this.deckRepository = deckRepository;
+        this.userRepository = userRepository;
+
         this.cardService = cardService;
-        this.deckRepository = cardRepository;
     }
 
     /*
@@ -36,6 +50,7 @@ public class DeckService {
      */
     public List<DeckDto> findAll() {
         LOGGER.info("Fetching all decks");
+
         List<DeckDto> result = deckRepository.findAll().stream()
             .map(deckModel -> new DeckDto(deckModel))
             .collect(Collectors.toList());
@@ -65,7 +80,20 @@ public class DeckService {
      */
     public DeckDto create(DeckDto deck) {
         LOGGER.info("Creating new deck: {}", deck.getName());
-        DeckModel created = deckRepository.save(new DeckModel(deck));
+
+        Optional<UserModel> user = userRepository.findById(deck.getUserId());
+        if (user.isEmpty()) {
+            throw new IllegalArgumentException("User with id " + deck.getUserId() + " does not exist.");
+        }
+
+        DeckModel model = new DeckModel(deck, user.get());
+
+        for (CardDto card : deck.getCards()) {
+            CardModel createdCard = cardRepository.save(new CardModel(card));
+            model.getCards().add(createdCard);
+        }
+
+        DeckModel created = deckRepository.save(model);
         
         LOGGER.debug("Created deck with id: {}", created.getId());
         return new DeckDto(created);
@@ -117,7 +145,7 @@ public class DeckService {
      * Deletes a deck by its ID.
      * @param id The ID of the deck to delete.
      */
-    public void delete(UUID deckId) {
+    public void delete(@NonNull UUID deckId) {
         LOGGER.info("Deleting deck with id: {}", deckId);
         deckRepository.deleteById(deckId);
         LOGGER.debug("Deleted deck with id: {}", deckId);

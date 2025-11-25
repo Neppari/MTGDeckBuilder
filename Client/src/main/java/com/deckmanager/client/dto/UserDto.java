@@ -1,29 +1,53 @@
 package com.deckmanager.client.dto;
 
 import java.util.Map;
+import java.util.UUID;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class UserDto {
+    private UUID id;
     private String name;
-    private String givenName;
-    private String familyName;
-    private String middleName;
     private String nickname;
     private String preferredUsername;
-    private String profile;
     private String picture;
-    private String website;
     private String email;
     private Boolean emailVerified;
-    private String gender;
-    private String birthdate;
-    private String zoneinfo;
-    private String locale;
-    private String phoneNumber;
-    private Boolean phoneNumberVerified;
-    private String address;
     private String updatedAt;
-    private String sub;
+
+    @JsonProperty("sub")
+    private String auth0Identifier;
     private Map<String, Object> additionalProperties;
+
+    public UserDto() { }
+
+    public UserDto(String name, String preferredUsername, String picture, String email, Boolean emailVerified, String updatedAt, String auth0Identifier, Map<String, Object> additionalProperties) {
+        this.name = name;
+        this.preferredUsername = preferredUsername;
+        this.picture = picture;
+        this.email = email;
+        this.emailVerified = emailVerified;
+        this.updatedAt = updatedAt;
+        this.auth0Identifier = auth0Identifier;
+        this.additionalProperties = additionalProperties;
+    }
+
+    @Override
+    public String toString() {
+        return "UserDto{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", nickname='" + nickname + '\'' +
+                ", preferredUsername='" + preferredUsername + '\'' +
+                ", email='" + email + '\'' +
+                ", emailVerified=" + emailVerified +
+                ", updatedAt='" + updatedAt + '\'' +
+                '}';
+    }
+
+    public UUID getId() {
+        return id;
+    }
 
     // Getters and setters for all fields
     public String getName() {
@@ -32,30 +56,6 @@ public class UserDto {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getGivenName() {
-        return givenName;
-    }
-
-    public void setGivenName(String givenName) {
-        this.givenName = givenName;
-    }
-
-    public String getFamilyName() {
-        return familyName;
-    }
-
-    public void setFamilyName(String familyName) {
-        this.familyName = familyName;
-    }
-
-    public String getMiddleName() {
-        return middleName;
-    }
-
-    public void setMiddleName(String middleName) {
-        this.middleName = middleName;
     }
 
     public String getNickname() {
@@ -74,28 +74,12 @@ public class UserDto {
         this.preferredUsername = preferredUsername;
     }
 
-    public String getProfile() {
-        return profile;
-    }
-
-    public void setProfile(String profile) {
-        this.profile = profile;
-    }
-
     public String getPicture() {
         return picture;
     }
 
     public void setPicture(String picture) {
         this.picture = picture;
-    }
-
-    public String getWebsite() {
-        return website;
-    }
-
-    public void setWebsite(String website) {
-        this.website = website;
     }
 
     public String getEmail() {
@@ -114,62 +98,6 @@ public class UserDto {
         this.emailVerified = emailVerified;
     }
 
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
-    public String getBirthdate() {
-        return birthdate;
-    }
-
-    public void setBirthdate(String birthdate) {
-        this.birthdate = birthdate;
-    }
-
-    public String getZoneinfo() {
-        return zoneinfo;
-    }
-
-    public void setZoneinfo(String zoneinfo) {
-        this.zoneinfo = zoneinfo;
-    }
-
-    public String getLocale() {
-        return locale;
-    }
-
-    public void setLocale(String locale) {
-        this.locale = locale;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    public Boolean getPhoneNumberVerified() {
-        return phoneNumberVerified;
-    }
-
-    public void setPhoneNumberVerified(Boolean phoneNumberVerified) {
-        this.phoneNumberVerified = phoneNumberVerified;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
     public String getUpdatedAt() {
         return updatedAt;
     }
@@ -178,12 +106,12 @@ public class UserDto {
         this.updatedAt = updatedAt;
     }
 
-    public String getSub() {
-        return sub;
+    public String getAuth0Identifier() {
+        return auth0Identifier;
     }
 
-    public void setSub(String sub) {
-        this.sub = sub;
+    public void setAuth0Identifier(String auth0Identifier) {
+        this.auth0Identifier = auth0Identifier;
     }
 
     public Map<String, Object> getAdditionalProperties() {

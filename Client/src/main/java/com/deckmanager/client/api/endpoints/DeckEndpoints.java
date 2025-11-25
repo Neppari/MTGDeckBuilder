@@ -1,11 +1,14 @@
 package com.deckmanager.client.api.endpoints;
 
+import org.springframework.lang.NonNull;
+
 // Deck related REST API endpoints.
 public class DeckEndpoints extends Routes {
 
     public static final String BASE = "/api/decks";
 
     // Gets the URL for the Server decks REST endpoint.
+    @NonNull
     public static String getServerBase() {
         return Routes.getServerUri() + BASE;
     }
