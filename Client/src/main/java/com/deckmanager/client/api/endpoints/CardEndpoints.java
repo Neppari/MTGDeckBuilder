@@ -15,7 +15,7 @@ public class CardEndpoints extends Routes {
 
     public static final String RANDOM = "/random";
     public static final String WITH_SCRYFALL_ID = "/{scryfallId}";
-    public static final String named(String exactName) { return "?exactName=" + exactName; }
+    public static final String named(String exactName) { return "/named?exact=" + exactName; }
 
     public static final String WITH_ID = "/{cardId}"; 
     public static final String withId(String cardId) { return "/" + cardId; }

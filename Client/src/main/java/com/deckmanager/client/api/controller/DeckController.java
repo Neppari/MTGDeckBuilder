@@ -62,7 +62,7 @@ public class DeckController {
         
         if (deck == null) {
             LOGGER.debug("Deck not found for ID: {}", deckId);
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
 
         LOGGER.debug("Fetched deck for ID {}: {}", deckId, deck);
