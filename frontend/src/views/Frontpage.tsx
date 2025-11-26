@@ -1,24 +1,25 @@
 import { Button } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import { useState, useEffect } from 'react';
+import { getUserDecks } from "../api/decks";
+import { DeckDto } from '../dto/DeckDto';
 
 type FrontpageProps = {
   User: any;
   LogoutUser: () => void;
-  ShowDeckView: (deck?: { id: number; name: string }) => void;
+  ShowDeckView: (deck?: DeckDto) => void;
 };
 
 export function Frontpage({ User, LogoutUser, ShowDeckView }: FrontpageProps) {
 
-    const [decks, setDecks] = React.useState<{ id: number; name: string }[]>([]);
+    const [decks, setDecks] = useState<DeckDto[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       async function fetchDecks() {
         if (User?.sub) {
           try {
-            const response = await import("../api/decks");
-            const result = await response.getUserDecks(User.sub);
-            // Adjust if API response shape differs
+            const result = await getUserDecks(User.sub);
             setDecks(result.data ?? []);
           } catch (error) {
             setDecks([]);
@@ -48,7 +49,7 @@ export function Frontpage({ User, LogoutUser, ShowDeckView }: FrontpageProps) {
           </Button>
         </div>
 
-        <div className='cards'>
+        <div className='decks'>
           {/* Responsive grid for decks */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
             {decks.map((deck, idx) => (

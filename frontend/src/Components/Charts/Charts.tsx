@@ -119,8 +119,6 @@ function Chart() {
     return (
         <div className='charts'>
             <Box sx={{
-                width: '43%',
-                height: 300,
                 borderRadius: 2,
                 border: '1.5px solid #E0E0E0',
                 bgcolor: '#ffffffff',
@@ -145,8 +143,6 @@ function Chart() {
                     height={200}
                 /></Box>
             <Box sx={{
-                width: '43%',
-                height: 300,
                 borderRadius: 2,
                 border: '1.5px solid #E0E0E0',
                 bgcolor: '#FFFFFF',
