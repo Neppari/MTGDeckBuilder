@@ -40,6 +40,15 @@ public class CardController {
         return ResponseEntity.ok(card);
     }
 
+    /**
+     * Fetches a random card from Scryfall.
+     */
+    @GetMapping("/random")
+    public ResponseEntity<CardDto> getRandomCard() {
+        CardDto card = cardService.getRandomCard();
+        return ResponseEntity.ok(card);
+    }
+
     @DeleteMapping("/{scryfallId}")
     public ResponseEntity<Object> deleteById(@PathVariable String scryfallId) {
         cardService.deleteCardById(scryfallId);
