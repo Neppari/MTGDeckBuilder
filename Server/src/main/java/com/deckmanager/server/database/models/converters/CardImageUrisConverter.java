@@ -12,6 +12,10 @@ public class CardImageUrisConverter implements AttributeConverter<CardImageUris,
 
     @Override
     public String convertToDatabaseColumn(CardImageUris attribute) {
+        if (attribute == null) {
+            return null;
+        }
+
         try {
             return objectMapper.writeValueAsString(attribute);
         } catch (Exception e) {
@@ -21,6 +25,10 @@ public class CardImageUrisConverter implements AttributeConverter<CardImageUris,
 
     @Override
     public CardImageUris convertToEntityAttribute(String dbData) {
+        if (dbData == null || dbData.isEmpty()) {
+            return null;
+        }
+
         try {
             return objectMapper.readValue(dbData, CardImageUris.class);
         } catch (Exception e) {
