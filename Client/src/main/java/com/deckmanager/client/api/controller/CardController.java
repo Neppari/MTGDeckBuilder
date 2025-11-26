@@ -2,12 +2,10 @@ package com.deckmanager.client.api.controller;
 
 import com.deckmanager.client.dto.CardDto;
 import com.deckmanager.client.api.endpoints.CardEndpoints;
-import com.deckmanager.client.api.endpoints.DeckEndpoints;
 import com.deckmanager.client.api.services.CardService;
 
-import java.util.UUID;
-
-import org.springframework.http.HttpStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,56 +13,51 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(CardEndpoints.BASE)
 public class CardController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(CardController.class);
     private final CardService cardService;
 
     public CardController(CardService cardService) {
         this.cardService = cardService;
     }
 
-    /*
-     * Creates a new card.
-     * @param card The card to be created.
-     * @return The created card.
-     */
-    @PostMapping
-    public ResponseEntity<CardDto> createCard(@RequestBody CardDto card) {
-        CardDto createdCard = cardService.createCard(card);
-        return new ResponseEntity<>(createdCard, HttpStatus.CREATED);
-    }
-
-    /*
-     * Deletes a card.
-     * @param cardId The ID of the card to be deleted.
-     */
-    @DeleteMapping(DeckEndpoints.WITH_ID)
-    public ResponseEntity<String> deleteCard(@PathVariable UUID cardId) {
-        cardService.deleteCard(cardId);
-        return new ResponseEntity<String>("Successfully deleted card.", HttpStatus.NO_CONTENT);
-    }
-
-    /*
-     * Retrieves a card with the given ID.
-     * @param cardId The ID of the card to retrieve.
+    /**
+     * Fetches card data and price information using Scryfall's exact-name lookup.
+     * @param exactName The exact name of the card to look up.
      * @return The retrieved card.
      */
-    @GetMapping(CardEndpoints.WITH_ID)
-    public ResponseEntity<CardDto> getCard(@PathVariable UUID cardId) {
-        CardDto card = cardService.getCard(cardId);
+    @GetMapping("/named")
+    public ResponseEntity<CardDto> getByExactName(@RequestParam("exact") String exactName) {
+        LOGGER.debug("Fetching card by exact name: {}", exactName);
+        CardDto card = cardService.getCardByExactName(exactName);
 
-        if (card == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(card, HttpStatus.OK);
+        LOGGER.debug("Fetched card for name '{}': {}", exactName, card);
+        return ResponseEntity.ok(card);
     }
 
-    /*
-     * Updates an existing card.
-     * @param card The card with updated information.
-     * @return The updated card.
+    /**
+     * Fetches card data by its Scryfall ID.
+     * @param scryfallId The Scryfall ID of the card.
+     * @return The retrieved card.
      */
-    @PutMapping
-    public ResponseEntity<CardDto> updateCard(@RequestBody CardDto card) {
-        CardDto updatedCard = cardService.updateCard(card);
-        return new ResponseEntity<>(updatedCard, HttpStatus.OK);
+    @GetMapping(CardEndpoints.WITH_SCRYFALL_ID)
+    public ResponseEntity<CardDto> getById(@PathVariable String scryfallId) {
+        LOGGER.debug("Fetching card by Scryfall ID: {}", scryfallId);
+        CardDto card = cardService.getCardById(scryfallId);
+
+        LOGGER.debug("Fetched card for Scryfall ID '{}': {}", scryfallId, card);
+        return ResponseEntity.ok(card);
+    }
+
+    /**
+     * Fetches a random card from Scryfall.
+     * @return The retrieved random card.
+     */
+    @GetMapping(CardEndpoints.RANDOM)
+    public ResponseEntity<CardDto> getRandomCard() {
+        LOGGER.debug("Fetching random card");
+        CardDto card = cardService.getRandomCard();
+
+        LOGGER.debug("Fetched random card: {}", card);
+        return ResponseEntity.ok(card);
     }
 }

@@ -6,14 +6,14 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
+import com.deckmanager.server.api.controller.payloads.CreateUserPayload;
 import com.deckmanager.server.api.dto.DeckDto;
 import com.deckmanager.server.api.dto.UserDto;
 import com.deckmanager.server.database.models.UserModel;
 import com.deckmanager.server.database.repository.UserRepository;
-
-import io.micrometer.common.lang.NonNull;
 
 @Service
 public class UserService {
@@ -26,13 +26,21 @@ public class UserService {
     }
 
     /*
-     * Creates a new user.
+     * Creates a new user. If a user with the same Auth0 identifier already exists, returns the existing user.
      * @param user The user to be created.
      * @return The created user.
      */
-    public UserDto createUser(UserDto user) {
-        LOGGER.info("Creating user..");
-        UserModel createdUser = repo.save(new UserModel(user));
+    public UserDto createOrFindUser(CreateUserPayload payload) {
+        LOGGER.debug("Checking if user exists with payload: {}", payload);
+        UserModel existingUser = repo.findByAuth0Identifier(payload.getAuth0Identifier());
+
+        if (existingUser != null) {
+            LOGGER.debug("Existing user '{}' found.", existingUser.getName());
+            return new UserDto(existingUser);
+        }
+
+        LOGGER.info("No existing user found. Creating new user..");
+        UserModel createdUser = repo.save(new UserModel(payload));
 
         LOGGER.info("User created successfully.");
         return new UserDto(createdUser);
@@ -60,13 +68,13 @@ public class UserService {
      * @param userId The ID of the user to retrieve.
      * @return The retrieved user.
      */
-    public UserDto getUser(UUID userId) {
+    public UserDto getUser(@NonNull UUID userId) {
         LOGGER.info("Getting user..");
         Optional<UserModel> user = repo.findById(userId);
 
         if (!user.isPresent()) {
-            LOGGER.error("User not found with ID: " + userId);
-            throw new RuntimeException("User not found.");
+            LOGGER.debug("User not found with ID: " + userId);
+            return null;
         }
 
         LOGGER.info("User retrieved successfully.");
@@ -78,7 +86,7 @@ public class UserService {
      * @param userId The ID of the user whose decks are to be retrieved.
      * @return A list of the user's decks.
      */
-    public List<DeckDto> getUserDecks(UUID userId) {
+    public List<DeckDto> getUserDecks(@NonNull UUID userId) {
         LOGGER.info("Retrieving decks for user with ID: {}", userId);
         Optional<UserModel> user = repo.findById(userId);
 
@@ -88,7 +96,6 @@ public class UserService {
         }
 
         List<DeckDto> decks = user.get().getDecks().stream()
-                //.map(deckModel -> new DeckDto(deckModel))
                 .toList();
 
         LOGGER.info("Successfully retrieved {} decks for user with ID: {}", decks.size(), userId);

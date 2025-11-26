@@ -1,6 +1,7 @@
 package com.deckmanager.server.api.services;
 
 import com.deckmanager.server.api.dto.CardDto;
+import com.deckmanager.server.api.dto.MtgjsonPriceSummary;
 import com.deckmanager.server.api.endpoints.ScryfallEndpoints;
 import com.deckmanager.server.api.services.exception.CardServiceException;
 import com.deckmanager.server.database.models.CardModel;
@@ -9,6 +10,7 @@ import com.deckmanager.server.database.repository.CardRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientResponseException;
@@ -23,13 +25,30 @@ public class CardService {
 
     private final RestTemplate restTemplate;
     private final CardRepository cardRepository;
+    private final MtgjsonPriceService mtgjsonPriceService;
 
-    public CardService(RestTemplate restTemplate, CardRepository cardRepository) {
+    public CardService(RestTemplate restTemplate,
+                       CardRepository cardRepository,
+                       MtgjsonPriceService mtgjsonPriceService) {
         this.restTemplate = restTemplate;
         this.cardRepository = cardRepository;
+        this.mtgjsonPriceService = mtgjsonPriceService;
     }
 
-    // TODO: When to get from Scryfall and when from our own db?
+    /*
+     * Creates a new card.
+     * @param cardDto The card to be created.
+     * @return The created card.
+     */
+    public CardDto createCard(CardDto cardDto) {
+        LOGGER.info("Creating card {}", cardDto);
+
+        CardModel model = new CardModel(cardDto);
+        CardModel savedModel = cardRepository.save(model);
+
+        LOGGER.debug("Created card {}", savedModel);
+        return new CardDto(savedModel);
+    }
 
     /*
      * Retrieves a card by its exact name.
@@ -37,6 +56,17 @@ public class CardService {
      * @return The retrieved card.
      */
     public CardDto getCardByExactName(String exactName) {
+        LOGGER.debug("Retrieving card with exact name: {}", exactName);
+
+        CardModel existingCard = cardRepository.findByName(exactName);
+        if (existingCard != null)
+        {
+            LOGGER.debug("Found card with id '{}' in local database: {}", exactName, existingCard);
+            return new CardDto(existingCard);
+        }
+
+        LOGGER.debug("Card with id '{}' not found in local database. Fetching from Scryfall.", exactName);
+
         return fetchCard(ScryfallEndpoints.CARD_BY_NAME_URL, Map.of("name", exactName),
                 "Card not found for name '%s'".formatted(exactName));
     }
@@ -47,8 +77,19 @@ public class CardService {
      * @return The retrieved card.
      */
     public CardDto getCardById(String scryfallId) {
+
+        LOGGER.debug("Looking for card with id '{}' in local database.", scryfallId);
+        CardModel existingCard = cardRepository.findByScryfallId(scryfallId);
+        if (existingCard != null)
+        {
+            LOGGER.debug("Found card with id '{}' in local database: {}", scryfallId, existingCard);
+            return new CardDto(existingCard);
+        }
+
+        LOGGER.debug("Card with id '{}' not found in local database. Fetching from Scryfall.", scryfallId);
+        
         return fetchCard(ScryfallEndpoints.CARD_BY_ID_URL, Map.of("id", scryfallId),
-                "Card not found for id '%s'".formatted(scryfallId));
+            "Card not found for id '%s'".formatted(scryfallId));
     }
 
     /*
@@ -73,9 +114,19 @@ public class CardService {
         }
     }
 
-    private CardDto fetchCard(String url, Map<String, ?> uriVariables, String notFoundMessage) {
+    private CardDto fetchCard(@NonNull String url, @NonNull Map<String, ?> uriVariables, String notFoundMessage) {
         try {
-            return restTemplate.getForObject(url, CardDto.class, uriVariables);
+            CardDto card = restTemplate.getForObject(url, CardDto.class, uriVariables);
+            if (card != null) {
+                // NOTE: This assumes the card identifier used in AllPricesToday.json
+                // matches the Scryfall ID we have here. If AllPricesToday is keyed
+                // by a different UUID (MTGJSON's own UUID), you can instead feed that
+                // identifier into this lookup.
+                MtgjsonPriceSummary extraPrices =
+                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                card.setMtgjsonPrices(extraPrices);
+            }
+            return card;
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException(notFoundMessage, HttpStatus.NOT_FOUND, ex);
@@ -104,7 +155,7 @@ public class CardService {
                     "No card found with id '%s'".formatted(scryfallId),
                     HttpStatus.NOT_FOUND);
         }
-        cardRepository.delete(model); //ToDO: no delete function yet?
+        cardRepository.delete(model);
 
         LOGGER.info("Successfully deleted card with id '{}'", scryfallId);
     }
