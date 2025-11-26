@@ -1,5 +1,5 @@
 import React from 'react';
-import Chart from "./Components/Charts/Charts"
+import Chart from "../Components/Charts/Charts"
 
 import { Button } from '@mui/material';
 

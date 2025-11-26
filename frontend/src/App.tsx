@@ -2,11 +2,8 @@ import './App.css';
 import { useAuth } from "./hooks/useAuth";
 import { useState } from 'react';
 
-import DeckView from "./DeckView";
-
-import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import CasinoIcon from '@mui/icons-material/Casino';
+import DeckView from "./views/DeckView";
+import { Frontpage } from './views/Frontpage';
 
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
@@ -29,28 +26,7 @@ function App() {
     );
 
   return (
-    <div className="page">
-      <>
-        <h2>Welcome to the Deck manager, {user?.name}</h2>
-        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
-      </>
-
-      <>
-        <p>Get a random deck to edit or start from scratch with a new deck</p>
-      </>
-
-      <div className='button-group'>
-
-        <Button variant="contained" startIcon={<CasinoIcon />} onClick={() => setDeckViewActive(true)}>
-          Get random deck
-        </Button>
-        <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={() => setDeckViewActive(true)}>
-          Create new deck
-        </Button>
-
-      </div>
-
-    </div>
+    <Frontpage User={user!} LogoutUser={LogoutUser} ShowDeckView={() => setDeckViewActive(true)} />
   );
 }
 
