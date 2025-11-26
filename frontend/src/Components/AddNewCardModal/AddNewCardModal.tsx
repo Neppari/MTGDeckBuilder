@@ -1,32 +1,31 @@
-import { Dialog, DialogPopup } from '@base-ui-components/react/dialog';
+import { Dialog, } from '@base-ui-components/react/dialog';
 import './AddNewCardModal.css';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import TextField from '@mui/material/TextField';
-import { Button } from '@mui/material';
+import { Button, } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Autocomplete from '@mui/material/Autocomplete';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CardDto } from '../../dto/CardDto';
 
 function AddNewCardModal() {
 
-    const [card, setCard] = useState<any>(null);
+    const [card, setCard] = useState<CardDto>();
     const [inputValue, setInputValue] = useState('');
     const [showResults, setShowResults] = useState(false);
 
-    // Tää haku clientistä sittenku saadaan toimimaan
     async function loadCard(SearchWord: string) {
-        console.log("Trying to fetch with value: " + SearchWord);
-        const resp = await fetch("http://localhost:8081/api/cards/named?exact=" + encodeURIComponent(SearchWord));
+        const resp = await fetch("http://localhost:8080/api/cards/named?exact=" + encodeURIComponent(SearchWord));
         if (!resp.ok) {
-            setCard(null)
+            setCard(undefined);
         }
         else {
             const data = await resp.json();
             setCard(data);
         }
     }
-
+ 
     async function AddCardToDeck(card: any) {
         console.log('Card: ' + card.name + ' is added to deck')
         //Functionality to add card to the user's deck
@@ -35,11 +34,7 @@ function AddNewCardModal() {
     const examples = [
         { label: "Aang's Defense" },
         { label: "A-Ellywick Tumblestrum" },
-        { label: 'Ajani, Adversary of Tyrants' },
-        { label: 'Rokan Antti' },
-        { label: 'Tikkakosken mannekiini' },
-        { label: "Sotamies Susi", },
-        { label: 'Lahtinen ja konekivääri' }
+        { label: 'Ajani, Adversary of Tyrants' }
     ];
 
     return (
@@ -84,12 +79,12 @@ function AddNewCardModal() {
                     <div className='results-container'>
                         {showResults ? (
                             <>
-                                <img src={card?.image_uris?.normal ? card.image_uris.normal : null} alt="Card image" className='card-model-image' />
+                                <img src={card?.image_uris?.normal || ''} alt="Card image" className='card-model-image' />
                                 <Button
                                     variant='outlined'
                                     size='small'
                                     sx={{ textTransform: 'capitalize' }}
-                                    onClick={() => { setShowResults(false); setCard(null); }}
+                                    onClick={() => { setShowResults(false); setCard(undefined); }}
                                 >Hide
                                 </Button>
                             </>
@@ -99,7 +94,7 @@ function AddNewCardModal() {
                         <Dialog.Close className={'close-dialog-button'}>Cancel</Dialog.Close>
                         <Button
                             variant="contained"
-                            disabled={card == null}
+                            disabled={card === undefined}
                             onClick={() => { AddCardToDeck(card); }}
                             size='small'
                             sx={{ textTransform: 'capitalize' }}

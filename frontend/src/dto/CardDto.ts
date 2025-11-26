@@ -4,15 +4,15 @@ import { MtgjsonPriceSummary } from "./MtgjsonPriceSummary";
 
 export interface CardDto {
   id?: string;
-  scryfallId: string;
+  scryfall_id: string;
   name: string;
-  manaCost: string;
-  typeLine: string;
-  oracleText: string;
-  setName: string;
+  mana_cost: string;
+  type_line: string;
+  oracle_text: string;
+  set_name: string;
   rarity: string;
-  scryfallUri: string;
+  scryfall_uri: string;
   prices: CardPrices;
-  imageUris: CardImageUris;
-  mtgjsonPrices?: MtgjsonPriceSummary;
+  image_uris: CardImageUris;
+  mtgjson_prices?: MtgjsonPriceSummary;
 }
