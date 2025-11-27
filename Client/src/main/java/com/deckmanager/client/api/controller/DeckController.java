@@ -70,6 +70,19 @@ public class DeckController {
     }
 
     /*
+     * Retrieves a random deck.
+     * @return A randomly generated deck.
+     */
+    @GetMapping("/random")
+    public ResponseEntity<DeckDto> getRandomDeck() {
+        LOGGER.debug("Fetching random deck");
+        DeckDto randomDeck = deckService.getRandomDeck();
+
+        LOGGER.debug("Fetched random deck: {}", randomDeck);
+        return new ResponseEntity<>(randomDeck, HttpStatus.OK);
+    }
+
+    /*
      * Updates an existing deck.
      * @param deck The deck with updated information.
      * @return The updated deck.
