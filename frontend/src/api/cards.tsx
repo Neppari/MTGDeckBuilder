@@ -6,3 +6,9 @@ export async function fetchCard(scryFallId: string) {
     method: "GET",
   });
 }
+
+export async function fetchRandomCard() {
+  return await apiRequest(`${Routes.ServerBase}/api/cards/random`, {
+    method: "GET",
+  });
+}

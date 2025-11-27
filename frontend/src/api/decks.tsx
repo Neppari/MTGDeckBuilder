@@ -33,3 +33,8 @@ export async function deleteDeck(deckId: string): Promise<RestClientResult<void>
     method: 'DELETE',
   });
 }
+export async function fetchRandomDeck(): Promise<RestClientResult<Deck>> {
+  return await apiRequest<Deck>(`${Routes.ServerBase}/api/decks/random`, {
+    method: "GET",
+  });
+}

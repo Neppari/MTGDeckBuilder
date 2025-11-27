@@ -13,7 +13,7 @@ import { useState } from 'react';
 import DeckPage from './DeckPage';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useEffect, useCallback } from 'react';
-import { createDeck, getDeckById, Deck } from './api/decks';
+import { createDeck, getDeckById, fetchRandomDeck, Deck } from './api/decks';
 import { fetchDecks as fetchDecksApi } from './api/decks';
 import { fetchCard } from './api/cards';
 function App() {
@@ -54,18 +54,35 @@ function App() {
     }
   };
 
-  // Create random deck and show it
-  const handleGetRandomDeck = async () => {
-    // TODO: Testing Scryfall API integration. Replace with real deck creation logic later.
-    // For now, fetch a single card from Scryfall by card ID for testing.
+  // Fetch a randomized 20-card deck from the server and show it
+  const fetchRandomDeckFromApi = async () => {
     try {
-      // Example card ID: "5899a1e8-99b3-4adc-9f4d-b2fedfc87d0b" is Black Lotus
-      // You can replace this with any valid Scryfall card ID
-      const cardId = "bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd";
+      const res = await fetchRandomDeck();
+      if (res && res.isSuccess) {
+        // The API returns a Deck object (RestClientResult<Deck>)
+        setSelectedDeck(res.data as Deck);
+        // Refresh the list of decks in case the server persists this deck
+        loadDecks();
+        navigate('/deck');
+      } else {
+        console.error('fetchRandomDeck failed', res);
+      }
+    } catch (err) {
+      console.error('Error fetching random deck', err);
+    }
+  };
+
+  // Create random deck and show it (connected to UI)
+  // Keep previous single-card Scryfall test behavior here.
+  const handleGetRandomDeck = async () => {
+    // TODO: This is the temporary test path that fetches one Scryfall card
+    // and displays it as a test deck locally. Replace with production
+    // behavior when ready.
+    try {
+      const cardId = "bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd"; // example Scryfall id
       const res = await fetchCard(cardId);
       if (res && res.isSuccess) {
         const card = res.data as any;
-        // Create a test deck with just this card
         const testDeck: Deck = {
           id: `test-${Date.now()}`,
           name: `Test Deck - ${card.name || 'Card'}`,
@@ -80,20 +97,6 @@ function App() {
     } catch (err) {
       console.error('Failed to fetch random card', err);
     }
-    
-    /* COMMENTED OUT: Original deck creation logic
-    if (!user?.sub) return;
-    try {
-      const res = await createDeck({ name: `Random Deck`, cards: [] });
-      if (res && res.isSuccess) {
-        setSelectedDeck(res.data);
-        loadDecks();
-        navigate('/deck');
-      }
-    } catch (err) {
-      console.error('Failed to create deck', err);
-    }
-    */
   };
 
   const handleBack = () => {
@@ -120,7 +123,7 @@ function App() {
       <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
       <p>Get a random deck to edit or start from scratch with a new deck</p>
       <div className='button-group'>
-        <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleGetRandomDeck}>
+        <Button variant="contained" startIcon={<CasinoIcon />} onClick={fetchRandomDeckFromApi}>
           Get random deck
         </Button>
         <Button variant="contained" startIcon={<AddCircleOutlineIcon />}>
