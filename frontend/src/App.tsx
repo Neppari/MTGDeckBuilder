@@ -2,7 +2,6 @@ import './App.css';
 import { useAuth } from "./hooks/useAuth";
 
 import { useAuth0, User } from "@auth0/auth0-react";
-import { useEffect } from 'react';
 
 //import { BarChart } from '@mui/x-charts/BarChart';
 import { Button } from '@mui/material';
@@ -12,46 +11,99 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import CasinoIcon from '@mui/icons-material/Casino';
 import { useState } from 'react';
 import DeckPage from './DeckPage';
-import { DEFAULT_CARDS } from './data/cards';
-import type { Card } from './data/cards';
 import { Routes, Route, useNavigate } from 'react-router-dom';
-import SorceryData from './ScryfallTestData/Types/5SorceryObjects.json';
-import InstantData from './ScryfallTestData/Types/5InstantObjects.json';
-import PlaneswalkerData from './ScryfallTestData/Types/5PlaneswalkerObjects.json';
-import { mapScryfallList } from './data/scryfallAdapter';
-
+import { useEffect, useCallback } from 'react';
+import { createDeck, getDeckById, Deck } from './api/decks';
+import { fetchDecks as fetchDecksApi } from './api/decks';
+import { fetchCard } from './api/cards';
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
-  const [cards, setCards] = useState<Card[]>([]);
+  const [decks, setDecks] = useState<Deck[]>([]);
+  const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
   const navigate = useNavigate();
 
-  const handleGetRandomDeck = () => {
-    // Build a pool from Scryfall test data (Planeswalker, Sorcery, Instant)
-    const raw = [
-      ...(PlaneswalkerData?.data ?? []),
-      ...(SorceryData?.data ?? []),
-      ...(InstantData?.data ?? []),
-    ];
+  // Load decks on mount or after deck changes. Uses the real API client `fetchDecks`.
+  const loadDecks = useCallback(async () => {
+    try {
+      const res = await fetchDecksApi();
+      if (res && res.isSuccess) {
+        setDecks(res.data as Deck[]);
+      } else {
+        setDecks([]);
+      }
+    } catch (err) {
+      console.error('Failed to load decks', err);
+      setDecks([]);
+    }
+  }, []);
 
-    const scryCards = mapScryfallList(raw);
+  useEffect(() => {
+    // Fetch decks once the user is authenticated and we have their id.
+    // This ensures decks are loaded immediately after login.
+    if (isAuthenticated && user?.sub) {
+      loadDecks();
+    }
+  }, [isAuthenticated, user?.sub, loadDecks]);
 
-    // Optionally include your default cards as well (comment/uncomment as needed)
-    const pool: Card[] = [...scryCards /*, ...DEFAULT_CARDS */];
+  // Handle deck selection
+  const handleSelectDeck = async (deckId: string) => {
+    const res = await getDeckById(deckId);
+    if (res && res.isSuccess) {
+      setSelectedDeck(res.data);
+      navigate('/deck');
+    }
+  };
 
-    // Shuffle and pick 3-5 cards
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const randomCount = Math.floor(Math.random() * 3) + 3; // Get 3-5 random cards
-    setCards(shuffled.slice(0, randomCount));
-    navigate('/deck');
+  // Create random deck and show it
+  const handleGetRandomDeck = async () => {
+    // TODO: Testing Scryfall API integration. Replace with real deck creation logic later.
+    // For now, fetch a single card from Scryfall by card ID for testing.
+    try {
+      // Example card ID: "5899a1e8-99b3-4adc-9f4d-b2fedfc87d0b" is Black Lotus
+      // You can replace this with any valid Scryfall card ID
+      const cardId = "bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd";
+      const res = await fetchCard(cardId);
+      if (res && res.isSuccess) {
+        const card = res.data as any;
+        // Create a test deck with just this card
+        const testDeck: Deck = {
+          id: `test-${Date.now()}`,
+          name: `Test Deck - ${card.name || 'Card'}`,
+          cards: [card],
+          createdAt: new Date().toISOString(),
+        };
+        setSelectedDeck(testDeck);
+        navigate('/deck');
+      } else {
+        console.error('Failed to fetch card', res);
+      }
+    } catch (err) {
+      console.error('Failed to fetch random card', err);
+    }
+    
+    /* COMMENTED OUT: Original deck creation logic
+    if (!user?.sub) return;
+    try {
+      const res = await createDeck({ name: `Random Deck`, cards: [] });
+      if (res && res.isSuccess) {
+        setSelectedDeck(res.data);
+        loadDecks();
+        navigate('/deck');
+      }
+    } catch (err) {
+      console.error('Failed to create deck', err);
+    }
+    */
   };
 
   const handleBack = () => {
     navigate('/');
   };
 
-  const handleDeleteDeck = () => {
-    // For now behave the same as back (clear cards and go home)
-    setCards([]);
+    // After deck deletion, refresh deck list and go home
+  const handleDeckDeleted = () => {
+    setSelectedDeck(null);
+    loadDecks();
     navigate('/');
   };
 
@@ -64,24 +116,32 @@ function App() {
     </div>
   ) : (
     <div className="page">
-      <>
-        <h2>Welcome to the Deck manager, {user?.name}</h2>
-        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
-      </>
-
-      <>
-        <p>Get a random deck to edit or start from scratch with a new deck</p>
-      </>
-
+      <h2>Welcome to the Deck manager, {user?.name}</h2>
+      <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
+      <p>Get a random deck to edit or start from scratch with a new deck</p>
       <div className='button-group'>
-
         <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleGetRandomDeck}>
           Get random deck
         </Button>
         <Button variant="contained" startIcon={<AddCircleOutlineIcon />}>
           Create new deck
         </Button>
-
+      </div>
+      <div style={{ marginTop: 32, width: '100%', maxWidth: 800 }}>
+        <h3>Your Decks</h3>
+        {decks.length === 0 ? (
+          <p>No decks found.</p>
+        ) : (
+          <ul style={{ listStyle: 'none', padding: 0 }}>
+            {decks.map(deck => (
+              <li key={deck.id} style={{ marginBottom: 12 }}>
+                <Button variant="outlined" onClick={() => handleSelectDeck(deck.id)}>
+                  {deck.name} ({deck.cards.length} cards)
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -89,7 +149,9 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={homeElement} />
-      <Route path="/deck" element={<DeckPage cards={cards} onBack={handleBack} onDelete={handleDeleteDeck} />} />
+      <Route path="/deck" element={selectedDeck ? (
+        <DeckPage deck={selectedDeck} onDeckDeleted={handleDeckDeleted} onBack={handleBack} />
+      ) : null} />
     </Routes>
   );
 }
