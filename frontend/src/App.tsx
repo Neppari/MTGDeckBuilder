@@ -1,29 +1,32 @@
 import './App.css';
 import { useAuth } from "./hooks/useAuth";
+import { useState } from 'react';
 
-import { useAuth0, User } from "@auth0/auth0-react";
-import { useEffect } from 'react';
+import DeckView from "./DeckView";
 
-//import { BarChart } from '@mui/x-charts/BarChart';
 import { Button } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import SendIcon from '@mui/icons-material/Send';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import CasinoIcon from '@mui/icons-material/Casino';
 
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
+  const [isDeckViewActive, setDeckViewActive] = useState(false);
 
   if (isLoading) return <p>Loading...</p>;
 
-  if (!isAuthenticated) {
+  /*if (!isAuthenticated) {
     return (
       <div>
         <p>You are not logged in. Please log in to continue.</p>
-        <button onClick={() => LoginUser()}>Login</button>
+        <Button onClick={() => LoginUser()}>Login</button>
       </div>
     );
-  }
+  }*/ 
+
+  if (isDeckViewActive)
+    return (
+      <DeckView onBack={() => setDeckViewActive(false)} />
+    );
 
   return (
     <div className="page">
@@ -38,10 +41,10 @@ function App() {
 
       <div className='button-group'>
 
-        <Button variant="contained" startIcon={<CasinoIcon />}>
+        <Button variant="contained" startIcon={<CasinoIcon />} onClick={() => setDeckViewActive(true)}>
           Get random deck
         </Button>
-        <Button variant="contained" startIcon={<AddCircleOutlineIcon />}>
+        <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={() => setDeckViewActive(true)}>
           Create new deck
         </Button>
 
