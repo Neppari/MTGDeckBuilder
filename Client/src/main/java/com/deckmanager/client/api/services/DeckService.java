@@ -104,4 +104,18 @@ public class DeckService {
 
         return updatedDeck;
     }
+
+    /*
+     * Retrieves a random deck from the Server.
+     * @return A randomly generated deck.
+     */
+    public DeckDto getRandomDeck() {
+        LOGGER.debug("Requesting random deck from server");
+        String url = DeckEndpoints.getServerBase() + DeckEndpoints.random();
+        ResponseEntity<DeckDto> response = restTemplate.getForEntity(url, DeckDto.class);
+
+        DeckDto deck = response.getBody();
+        LOGGER.debug("Received random deck: {}", deck);
+        return deck;
+    }
 }
