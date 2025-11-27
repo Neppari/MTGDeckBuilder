@@ -40,9 +40,6 @@ dependencies {
 	
 	// --- Auth0 JWT library (for decoding and verifying ID tokens) ---
 	implementation 'com.auth0:java-jwt:4.4.0'
-
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 }
 
 tasks.named('test') {
