@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import SaveIcon from '@mui/icons-material/Save';
 import CasinoIcon from '@mui/icons-material/Casino';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Chart from './Components/Charts/Charts';
@@ -8,17 +9,18 @@ import DeckCard from './Components/Card';
 
 import type { Deck } from './api/decks';
 import { fetchCard } from './api/cards';
-import { deleteDeck } from './api/decks';
+import { deleteDeck, createDeck } from './api/decks';
 
 interface DeckPageProps {
   deck: Deck;
   onDeckDeleted: () => void;
   onBack: () => void;
+  onDeckSaved?: (deck?: Deck) => void;
 }
 
 
 
-const DeckPage: React.FC<DeckPageProps> = ({ deck, onDeckDeleted, onBack }) => {
+const DeckPage: React.FC<DeckPageProps> = ({ deck, onDeckDeleted, onBack, onDeckSaved }) => {
   const [localDeck, setLocalDeck] = useState<Deck>(deck);
 
   useEffect(() => {
@@ -29,6 +31,26 @@ const DeckPage: React.FC<DeckPageProps> = ({ deck, onDeckDeleted, onBack }) => {
     const res = await deleteDeck(deck.id);
     if (res && res.isSuccess) {
       onDeckDeleted();
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      // Use createDeck API to persist the current local deck
+      const payload: Partial<Deck> = {
+        name: localDeck.name,
+        cards: localDeck.cards,
+        createdAt: localDeck.createdAt,
+      };
+      const res = await createDeck(payload);
+      if (res && res.isSuccess) {
+        // Notify parent and optionally pass the created deck
+        if (typeof (onDeckSaved) === 'function') onDeckSaved(res.data as Deck);
+      } else {
+        console.error('Failed to save deck', res);
+      }
+    } catch (err) {
+      console.error('Error saving deck', err);
     }
   };
 
@@ -56,6 +78,9 @@ const DeckPage: React.FC<DeckPageProps> = ({ deck, onDeckDeleted, onBack }) => {
             </Button>
             <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleAddRandomCard}>
               Add random card
+            </Button>
+            <Button variant="contained" color="primary" startIcon={<SaveIcon />} onClick={handleSave}>
+              Save deck
             </Button>
             <Button variant="contained" color="error" startIcon={<DeleteIcon />} onClick={handleDelete}>
               Delete deck

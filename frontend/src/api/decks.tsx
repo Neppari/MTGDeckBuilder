@@ -10,31 +10,31 @@ export interface Deck {
 }
 
 export async function fetchDecks(): Promise<RestClientResult<Deck[]>> {
-  return await apiRequest<Deck[]>(`${Routes.ServerBase}/api/decks`, {
+  return await apiRequest<Deck[]>(`${Routes.ClientBase}/api/decks`, {
     method: "GET",
   });
 }
 
 export async function getDeckById(deckId: string): Promise<RestClientResult<Deck>> {
-  return await apiRequest<Deck>(`${Routes.ServerBase}/api/decks/${deckId}`, {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks/${deckId}`, {
     method: 'GET',
   });
 }
 
 export async function createDeck(payload: Partial<Deck>): Promise<RestClientResult<Deck>> {
-  return await apiRequest<Deck>(`${Routes.ServerBase}/api/decks`, {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks`, {
     method: 'POST',
     body: payload,
   });
 }
 
 export async function deleteDeck(deckId: string): Promise<RestClientResult<void>> {
-  return await apiRequest<void>(`${Routes.ServerBase}/api/decks/${deckId}`, {
+  return await apiRequest<void>(`${Routes.ClientBase}/api/decks/${deckId}`, {
     method: 'DELETE',
   });
 }
 export async function fetchRandomDeck(): Promise<RestClientResult<Deck>> {
-  return await apiRequest<Deck>(`${Routes.ServerBase}/api/decks/random`, {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks/random`, {
     method: "GET",
   });
 }

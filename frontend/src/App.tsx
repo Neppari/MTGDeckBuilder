@@ -16,16 +16,21 @@ import { useEffect, useCallback } from 'react';
 import { createDeck, getDeckById, fetchRandomDeck, Deck } from './api/decks';
 import { fetchDecks as fetchDecksApi } from './api/decks';
 import { fetchCard } from './api/cards';
+import { getDecksForUser } from './api/users';
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
   const [decks, setDecks] = useState<Deck[]>([]);
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
   const navigate = useNavigate();
 
-  // Load decks on mount or after deck changes. Uses the real API client `fetchDecks`.
-  const loadDecks = useCallback(async () => {
+  // Load decks for a specific user id using the users API.
+  const loadDecks = useCallback(async (userId?: string) => {
+    if (!userId) {
+      setDecks([]);
+      return;
+    }
     try {
-      const res = await fetchDecksApi();
+      const res = await getDecksForUser(userId);
       if (res && res.isSuccess) {
         setDecks(res.data as Deck[]);
       } else {
@@ -110,6 +115,17 @@ function App() {
     navigate('/');
   };
 
+    // After a deck is saved, refresh list and select the saved deck
+    const handleDeckSaved = (deck?: Deck) => {
+      loadDecks();
+      if (deck) {
+        setSelectedDeck(deck);
+        navigate('/deck');
+      } else {
+        navigate('/');
+      }
+    };
+
   if (isLoading) return <p>Loading...</p>;
 
   const homeElement = !isAuthenticated ? (
@@ -153,7 +169,7 @@ function App() {
     <Routes>
       <Route path="/" element={homeElement} />
       <Route path="/deck" element={selectedDeck ? (
-        <DeckPage deck={selectedDeck} onDeckDeleted={handleDeckDeleted} onBack={handleBack} />
+        <DeckPage deck={selectedDeck} onDeckDeleted={handleDeckDeleted} onBack={handleBack} onDeckSaved={handleDeckSaved} />
       ) : null} />
     </Routes>
   );
