@@ -24,6 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * The underlying file is documented by MTGJSON's Price Formats data model:
  * see mtgjson.com/data-models/price/price-formats/ for details.
+ *
+ * This service also loads AllPrintings.json to create a mapping from Scryfall IDs
+ * to MTGJSON UUIDs, since AllPricesToday.json uses MTGJSON UUIDs as keys.
  */
 @Service
 public class MtgjsonPriceService {
@@ -32,6 +35,7 @@ public class MtgjsonPriceService {
 
     private final ObjectMapper objectMapper;
     private final String allPricesTodayPath;
+    private final String allPrintingsPath;
 
     /**
      * Cached mapping of card UUID (as used in AllPricesToday.json) to a
@@ -39,21 +43,31 @@ public class MtgjsonPriceService {
      */
     private final Map<String, MtgjsonPriceSummary> pricesByCardId = new ConcurrentHashMap<>();
 
+    /**
+     * Mapping from Scryfall ID to MTGJSON UUID, used to convert Scryfall IDs
+     * to the UUID format used in AllPricesToday.json.
+     */
+    private final Map<String, String> scryfallIdToUuid = new ConcurrentHashMap<>();
+
     public MtgjsonPriceService(
             ObjectMapper objectMapper,
             @Value("${mtgjson.all-prices-today-path:../PriceData/AllPricesToday.json}")
-            String allPricesTodayPath
+            String allPricesTodayPath,
+            @Value("${mtgjson.all-printings-path:../PriceData/AllPrintings.json}")
+            String allPrintingsPath
     ) {
         this.objectMapper = objectMapper;
         this.allPricesTodayPath = allPricesTodayPath;
+        this.allPrintingsPath = allPrintingsPath;
 
+        loadIdMapping();
         loadPrices();
     }
 
     /**
-     * Lookup helper for other services.
+     * Lookup helper for other services using MTGJSON UUID directly.
      *
-     * @param cardId The card UUID key as used in AllPricesToday.json.
+     * @param cardId The card UUID key as used in AllPricesToday.json (MTGJSON UUID).
      * @return A price summary for the card, or {@code null} if none is present.
      */
     public MtgjsonPriceSummary findPricesForCard(String cardId) {
@@ -61,6 +75,122 @@ public class MtgjsonPriceService {
             return null;
         }
         return pricesByCardId.get(cardId);
+    }
+
+    /**
+     * Lookup helper for other services using Scryfall ID.
+     * This method converts the Scryfall ID to MTGJSON UUID using the mapping
+     * from AllPrintings.json, then looks up the price.
+     *
+     * @param scryfallId The Scryfall card UUID.
+     * @return A price summary for the card, or {@code null} if none is present.
+     */
+    public MtgjsonPriceSummary findPricesForScryfallId(String scryfallId) {
+        if (scryfallId == null) {
+            return null;
+        }
+        String mtgjsonUuid = scryfallIdToUuid.get(scryfallId);
+        if (mtgjsonUuid == null) {
+            return null;
+        }
+        return pricesByCardId.get(mtgjsonUuid);
+    }
+
+    /**
+     * Loads the mapping from Scryfall ID to MTGJSON UUID from AllPrintings.json.
+     * This mapping is used to convert Scryfall IDs to the UUID format used
+     * in AllPricesToday.json.
+     *
+     * The AllPrintings.json structure is:
+     * {
+     *   "data": {
+     *     "SET_CODE": {
+     *       "cards": [
+     *         {
+     *           "identifiers": {
+     *             "uuid": "mtgjson-uuid",
+     *             "scryfallId": "scryfall-uuid"
+     *           }
+     *         }
+     *       ]
+     *     }
+     *   }
+     * }
+     */
+    private void loadIdMapping() {
+        Path path = Paths.get(allPrintingsPath);
+        
+        if (!Files.exists(path)) {
+            LOGGER.warn("MTGJSON AllPrintings file not found at '{}'; Scryfall ID to UUID mapping will be disabled.",
+                    allPrintingsPath);
+            return;
+        }
+
+        LOGGER.info("Loading MTGJSON ID mapping from '{}'", allPrintingsPath);
+
+        try (InputStream in = Files.newInputStream(path)) {
+            JsonNode root = objectMapper.readTree(in);
+            JsonNode dataNode = root.path("data");
+            if (!dataNode.isObject()) {
+                LOGGER.warn("Unexpected AllPrintings.json structure: 'data' node missing or not an object");
+                return;
+            }
+
+            int count = 0;
+            Iterator<String> setCodes = dataNode.fieldNames();
+
+            while (setCodes.hasNext()) {
+                String setCode = setCodes.next();
+                JsonNode setNode = dataNode.get(setCode);
+                JsonNode cardsNode = setNode.path("cards");
+
+                if (!cardsNode.isArray()) {
+                    continue;
+                }
+
+                for (JsonNode cardNode : cardsNode) {
+                    if (!cardNode.isObject()) {
+                        continue;
+                    }
+                    
+                    JsonNode identifiersNode = cardNode.path("identifiers");
+                    if (!identifiersNode.isObject()) {
+                        continue;
+                    }
+
+                    // Check for uuid in identifiers first, then at card level
+                    JsonNode uuidNode = identifiersNode.path("uuid");
+                    if (uuidNode.isMissingNode()) {
+                        uuidNode = cardNode.path("uuid");
+                    }
+                    JsonNode scryfallIdNode = identifiersNode.path("scryfallId");
+
+                    if (uuidNode.isMissingNode() || scryfallIdNode.isMissingNode()) {
+                        continue;
+                    }
+
+                    if (!uuidNode.isTextual() || !scryfallIdNode.isTextual()) {
+                        continue;
+                    }
+
+                    String uuid = uuidNode.asText();
+                    String scryfallId = scryfallIdNode.asText();
+                    if (!uuid.isEmpty() && !scryfallId.isEmpty()) {
+                        scryfallIdToUuid.put(scryfallId, uuid);
+                        count++;
+                    }
+                }
+            }
+            
+            LOGGER.info("Loaded {} Scryfall ID to MTGJSON UUID mappings", count);
+            if (count == 0) {
+                LOGGER.warn("No mappings were loaded from AllPrintings.json. This may indicate a structural issue with the file.");
+            }
+        } catch (IOException e) {
+            LOGGER.error("Failed to load MTGJSON AllPrintings from '{}'", allPrintingsPath, e);
+        } catch (Exception e) {
+            LOGGER.error("Unexpected error while loading MTGJSON AllPrintings from '{}'", allPrintingsPath, e);
+        }
     }
 
     private void loadPrices() {
