@@ -104,7 +104,7 @@ public class CardService {
             // as other card lookup methods do.
             if (card != null) {
                 MtgjsonPriceSummary extraPrices =
-                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
                 card.setMtgjsonPrices(extraPrices);
             }
 
@@ -128,12 +128,10 @@ public class CardService {
         try {
             CardDto card = restTemplate.getForObject(url, CardDto.class, uriVariables);
             if (card != null) {
-                // NOTE: This assumes the card identifier used in AllPricesToday.json
-                // matches the Scryfall ID we have here. If AllPricesToday is keyed
-                // by a different UUID (MTGJSON's own UUID), you can instead feed that
-                // identifier into this lookup.
+                // Convert Scryfall ID to MTGJSON UUID using the mapping from AllPrintings.json,
+                // then look up prices from AllPricesToday.json.
                 MtgjsonPriceSummary extraPrices =
-                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
                 card.setMtgjsonPrices(extraPrices);
             }
             return card;
