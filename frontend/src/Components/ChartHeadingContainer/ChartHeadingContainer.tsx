@@ -3,36 +3,49 @@ import { useState } from "react";
 import './ChartHeadingContainer.css';
 
 
-function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick }:
+function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick, activeButton,setActiveButton }:
     {
         buttonTypeOnclick: () => void,
         buttonColorOnclick: () => void,
-        buttonRarityOnclick: () => void
+        buttonRarityOnclick: () => void,
+        activeButton: string
+        setActiveButton: (value: string) => void
     }) {
-
-    const [activeButton, setActivateButton] = useState("x"); // x, y, or z
-
     return (
         <div className='chart-heading-container'>
             <h3>Distribution</h3>
             <p>Breakdown of cards</p>
             <div className='buttons-container'>
-                <Button variant={activeButton === "x" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("x");
-                    buttonTypeOnclick()
-                }}
-                >Type
+                <Button
+                    variant={activeButton === "type" ? "contained" : "outlined"}
+                    onClick={() => {
+                        setActiveButton("type");
+                        buttonTypeOnclick();
+                    }}
+                >
+                    Type
                 </Button>
-                <Button variant={activeButton === "y" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("y");
-                    buttonColorOnclick()
-                }}
-                >Color
+
+                <Button
+                    variant={activeButton === "color" ? "contained" : "outlined"}
+                    onClick={() => {
+                        setActiveButton("color");
+                        buttonColorOnclick();
+                    }}
+                >
+                    Color
                 </Button>
-                <Button variant={activeButton === "z" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("z");
-                    buttonRarityOnclick()
-                }}>Rarity</Button>
+
+                <Button
+                    variant={activeButton === "rarity" ? "contained" : "outlined"}
+                    onClick={() => {
+                        setActiveButton("rarity");
+                        buttonRarityOnclick();
+                    }}
+                >
+                    Rarity
+                </Button>
+
             </div>
         </div>
     )
