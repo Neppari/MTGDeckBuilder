@@ -5,12 +5,159 @@ import SorceryData from '../../ScryfallTestData/Types/5SorceryObjects.json';
 import InstantData from '../../ScryfallTestData/Types/5InstantObjects.json';
 import PlaneswalkerData from '../../ScryfallTestData/Types/5PlaneswalkerObjects.json';
 import { PieChart } from '@mui/x-charts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
+import { CardDto } from '../../dto/CardDto';
+import { DeckDto } from '../../dto/DeckDto';
+import { Button } from '@mui/material';
+
 
 
 function Chart() {
+    // Variables to check that buttons and charts are showing same data. Default is type.
+    const [activeButtonPieChart, setActiveButtonPieChart] = useState("type");
+    const [activeButtonLineChart, setActiveButtonLineChart] = useState("type");
 
+    const [deck, setDeck] = useState<DeckDto>();
+
+    // Componentille tuleva käyttäjän dekki
+    async function GetDeck() {
+        const resp = await fetch("http://localhost:8081/api/decks/random")
+        if (!resp.ok) {
+            setDeck(undefined);
+        }
+        else {
+            const data = await resp.json();
+            setDeck(data);
+        }
+    }
+
+    const RARITY_COLORS: Record<string, string> = {
+        common: "#9E9E9E",
+        uncommon: "#4CAF50",
+        rare: "#2196F3",
+        special: "#ce93d8",
+        mythic: "#FF5722",
+    };
+
+    // This function is run everytime when deck object changes
+    useEffect(() => {
+        if (!deck) return;
+        console.log("Deck changed:", deck);
+
+        // Calculate same type cards
+        const typeCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
+            acc[card.type_line] = (acc[card.type_line] || 0) + 1;
+            return acc;
+        }, {});
+
+        // Calculate same rarity cards
+        const rarityCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
+            acc[card.rarity] = (acc[card.rarity] || 0) + 1;
+            return acc;
+        }, {});
+
+        // Initialize new line chart values
+        const newLabelsType: (string)[] = []
+        const newAvgScryfallPrice: (number)[] = [];
+        const newAvgCardboarderPrice: (number)[] = [];
+        const newAvgpaperCardkingdomPrice: (number)[] = [];
+        const newAvgPaperCardMarketPrice: (number)[] = [];
+        const newAvgTcgplayerPrice: (number)[] = [];
+
+        type Rarity = "common" | "uncommon" | "rare" | "special" | "mythic" | "bonus";
+
+        const rarityStats: Record<Rarity, { count: number; prices: number[] }> = {
+            common: { count: 0, prices: [] },
+            uncommon: { count: 0, prices: [] },
+            rare: { count: 0, prices: [] },
+            special: { count: 0, prices: [] },
+            mythic: { count: 0, prices: [] },
+            bonus: { count: 0, prices: [] }
+        };
+
+        // Add updated data to the arrays 
+        deck.cards.forEach((card) => {
+            newLabelsType.push(card.name)
+            newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
+            newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
+            newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
+            newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
+            newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
+
+            // Update rarityStats object
+            if (card.rarity in rarityStats) {
+                const r = card.rarity as Rarity;
+                rarityStats[r].count++;
+                rarityStats[r].prices.push(parseFloat(card.prices.eur ?? "0"));
+            }
+        });
+
+        function average(nums: number[]): number {
+            return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+        }
+
+        // Calculate average prices by card rarity
+        const commonAverage = average(rarityStats.common.prices);
+        const uncommonAverage = average(rarityStats.uncommon.prices);
+        const rareAverage = average(rarityStats.rare.prices);
+        const specialAverage = average(rarityStats.special.prices)
+        const mythicAverage = average(rarityStats.mythic.prices)
+        const bonusAverage = average(rarityStats.mythic.prices)
+
+        // Update line chart rarity labels to match cards rarities 
+        const newLabelsRarity = Object.keys(rarityStats) as Rarity[];
+
+        // Update line chart rarity values
+        const newRarityAverages = [commonAverage,uncommonAverage,rareAverage,specialAverage,mythicAverage,bonusAverage ]
+
+        // Set Pie chart by rarity
+        const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
+            id: index + 1,
+            label: key,
+            value: value,
+            color: RARITY_COLORS[key] || "#CCCCCC",
+        }));
+
+        // Set Pie chart by type
+        const newPieDataType = Object.entries(typeCounts).map(([key, value], index) => ({
+            id: index + 1,
+            label: key,
+            value: value,
+            color: "#" + Math.floor(Math.random() * 16777215).toString(16),
+        }));
+
+        // Update Pie chart values
+        setPieChartDataType(newPieDataType);
+        setPieChartDataRarity(newPieDataRarity)
+
+        // Update Line chart values
+        setLabelsType(newLabelsType)
+        setAvgPriceByTypeScryfall(newAvgScryfallPrice)
+        setLabelsRarity(newLabelsRarity)
+        setAvgPriceByRarityScryfall(newRarityAverages)
+
+        // Checks that Pie chart is updated in real time when deck is modified
+        if (activeButtonPieChart === "rarity") {
+            setPieChartData(newPieDataRarity);
+        } else if (activeButtonPieChart === "type") {
+            setPieChartData(newPieDataType);
+        } else if (activeButtonPieChart === "color") {
+            setPieChartData(pieChartDataColor);
+        }
+
+        // Checks that Line chart is updated in real time when deck is modified
+        if (activeButtonLineChart === "rarity") {
+            setScryfallData(newRarityAverages)
+            setLabelsRarity(newLabelsRarity)
+        } else if (activeButtonLineChart === "type") {
+            setScryfallData(newAvgScryfallPrice)
+            setxLabels(newLabelsType)
+        }
+    }, [deck]);
+
+
+    // To be removed
     interface Card {
         prices: {
             eur: string | null;
@@ -39,71 +186,47 @@ function Chart() {
         return AveragePrice;
     }
 
-    //Price data for Scryfall
-    const avgPriceByTypeScryfall = [
-        CalculateScryfallAveragePrice(PlaneswalkerData),
-        CalculateScryfallAveragePrice(SorceryData),
-        CalculateScryfallAveragePrice(InstantData)
-    ];
-    const avgPriceByColorScryfall = [1, 2, 3, 4, 5,];
-    const avgPriceByRarityScryfall = [1, 3, 3, 5, 8, 5];
+    // To be deleted
+    const [avgPriceByTypeScryfall, setAvgPriceByTypeScryfall] = useState([1, 2, 3, 4, 5])
+    const [avgPriceByColorScryfall, setAvgPriceByColorScryfall] = useState([1, 2, 3, 4, 5]);
+    const [avgPriceByRarityScryfall, setAvgPriceByRarityScryfall] = useState([1, 3, 3, 5, 8, 5]);
 
-    //Pricedata for MTGstand
-    const avgPriceByTypeMTG = [3, 5, 4, 5, 7, 9];
-    const avgPriceByColorMTG = [2, 2, 3, 4, 6, 8];
-    const avgPriceByRarityMTG = [3, 4, 9, 5, 11, 6];
+    // To be deleted
+    const [avgPriceByTypeMTG, setAvgPriceByTypeMTG] = useState([3, 5, 4, 5, 7, 9]);
+    const [avgPriceByColorMTG, setAvgPriceByColorMTG] = useState([2, 2, 3, 4, 6, 8]);
+    const [avgPriceByRarityMTG, setAvgPriceByRarityMTG] = useState([3, 4, 9, 5, 11, 6]);
 
-    // Labels for different categories
-    const LabelsType = [
-        'Planeswalker',
-        'Sorcery',
-        'Instant'
-    ];
-    const LabelsColor = [
-        'Red',
-        'Black',
-        'White',
-        'Green',
-        'Blue'
-    ];
-    const LabelsRarity = [
-        'Common',
-        'Uncommon',
-        'Rare',
-        'Special',
-        'Mythic',
-        'Bonus'
-    ];
+    // To be deleted
+    const [LabelsType, setLabelsType] = useState(['Planeswalker', 'Sorcery', 'Instant']);
+    const [LabelsColor, setLabelsColor] = useState(['Red', 'Black', 'White', 'Green', 'Blue']);
+    const [LabelsRarity, setLabelsRarity] = useState(['Common', 'Uncommon', 'Rare', 'Special', 'Mythic', 'Bonus']);
+
 
     // Pie chart data
-    const pieChartDataColor = [
+    const [pieChartDataColor, setPieChartDataColor] = useState([
         { id: 0, value: 10, label: 'White', color: '#f4f4f4' },
         { id: 1, value: 15, label: 'Blue', color: '#3b54e2' },
         { id: 2, value: 20, label: 'Black', color: 'black' },
         { id: 3, value: 25, label: 'Red', color: '#d32626' },
         { id: 4, value: 30, label: 'Green', color: '#00e000' },
-    ];
+    ]);
 
-    const pieChartDataType = [
+    const [pieChartDataType, setPieChartDataType] = useState([
         { id: 0, value: 10, label: 'Instant', color: '#f4f4f4' },
         { id: 1, value: 10, label: 'Sorcery', color: '#3b54e2' },
         { id: 2, value: 25, label: 'Planeswalker', color: 'black' },
         { id: 3, value: 15, label: 'Type 4', color: '#d32626' },
         { id: 4, value: 5, label: 'Type 5', color: '#00e000' },
-    ];
+    ]);
 
-    const pieChartDataRarity = [
+    const [pieChartDataRarity, setPieChartDataRarity] = useState([
         { id: 0, value: 10, label: 'Common', color: '#f4f4f4' },
         { id: 1, value: 15, label: 'Uncommon', color: '#3b54e2' },
         { id: 2, value: 20, label: 'Rare', color: 'black' },
         { id: 3, value: 25, label: 'Special', color: '#d32626' },
         { id: 4, value: 30, label: 'Mythic', color: '#00e000' },
         { id: 5, value: 30, label: 'Bonus', color: 'violet' },
-    ];
-
-    // State for active buttons
-    const [activeBtnPieChart, setActiveBtnPieChart] = useState("x"); // x, y, or z
-    const [activeBtnLineChart, setActiveBtnLineChart] = useState("x"); // x, y, or z
+    ]);
 
     // State for active data and labels for line chart
     const [ScryfallData, setScryfallData] = useState(avgPriceByTypeScryfall);
@@ -113,11 +236,11 @@ function Chart() {
     //State for active data for pie chart
     const [pieChartData, setPieChartData] = useState(pieChartDataType);
 
-    //Request to fetch Instant-type cards from Scryfall API:
-    //https://api.scryfall.com/cards/search?q=t:instant
-
     return (
         <div className='charts'>
+            <Button onClick={() => { GetDeck() }}>
+                Hae random deck
+            </Button>
             <Box sx={{
                 width: '43%',
                 height: 300,
@@ -131,10 +254,13 @@ function Chart() {
                 padding: 3,
             }}>
                 <ChartHeadingContainer
+                    activeButton={activeButtonPieChart}
+                    setActiveButton={setActiveButtonPieChart}
+                    buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
                     buttonColorOnclick={() => setPieChartData(pieChartDataColor)}
                     buttonRarityOnclick={() => setPieChartData(pieChartDataRarity)}
-                    buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
                 />
+
                 <PieChart
                     series={[
                         {
@@ -143,6 +269,7 @@ function Chart() {
                     ]}
                     width={200}
                     height={200}
+                    hideLegend={true}
                 /></Box>
             <Box sx={{
                 width: '43%',
@@ -156,8 +283,10 @@ function Chart() {
                 flexDirection: 'column',
                 padding: 3,
             }}>
-               <ChartHeadingContainer
-                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall),  setMTGData(avgPriceByColorMTG), setxLabels(LabelsColor)]}
+                <ChartHeadingContainer
+                    activeButton={activeButtonLineChart}
+                    setActiveButton={setActiveButtonLineChart}
+                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall), setMTGData(avgPriceByColorMTG), setxLabels(LabelsColor)]}
                     buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setMTGData(avgPriceByRarityMTG), setxLabels(LabelsRarity)]}
                     buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setMTGData(avgPriceByTypeMTG), setxLabels(LabelsType)]}
                 />
