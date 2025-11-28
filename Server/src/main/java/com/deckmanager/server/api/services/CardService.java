@@ -98,7 +98,17 @@ public class CardService {
      */
     public CardDto getRandomCard() {
         try {
-            return restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
+            CardDto card = restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
+
+            // Enrich the random card with MTGJSON price data in the same way
+            // as other card lookup methods do.
+            if (card != null) {
+                MtgjsonPriceSummary extraPrices =
+                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                card.setMtgjsonPrices(extraPrices);
+            }
+
+            return card;
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException("Random card not found from Scryfall",
