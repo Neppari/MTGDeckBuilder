@@ -10,6 +10,7 @@ import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContaine
 import { CardDto } from '../../dto/CardDto';
 import { DeckDto } from '../../dto/DeckDto';
 import { Button } from '@mui/material';
+import { MtgjsonPriceSummary } from '../../dto/MtgjsonPriceSummary';
 
 
 
@@ -40,14 +41,49 @@ function Chart() {
         mythic: "#FF5722",
     };
 
+
+    const PRIMARY_TYPES = [
+        "Artifact",
+        "Battle",
+        "Conspiracy",
+        "Creature",
+        "Dungeon",
+        "Enchantment",
+        "Instant",
+        "Kindred",
+        "Land",
+        "Phenomenon",
+        "Plane",
+        "Planeswalker",
+        "Scheme",
+        "Sorcery",
+        "Vanguard",
+    ];
+
     // This function is run everytime when deck object changes
     useEffect(() => {
         if (!deck) return;
         console.log("Deck changed:", deck);
 
-        // Calculate same type cards
+
+        // Laske kortit niiden primary typejen mukaan
         const typeCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
-            acc[card.type_line] = (acc[card.type_line] || 0) + 1;
+            // Ota type_linen ensimmäinen osa ennen "—" tai ennen subtypejä
+            const rawType = card.type_line.split("—")[0].trim();
+
+            // Erota sanat (esim. "Legendary Creature" -> ["Legendary","Creature"])
+            const typeParts = rawType.split(/\s+/);
+
+            // Etsi ensimmäinen sana, joka on primary type
+            const primaryType = typeParts.find(t => PRIMARY_TYPES.includes(t));
+
+            if (primaryType) {
+                acc[primaryType] = (acc[primaryType] || 0) + 1;
+            } else {
+                // fallback: tuntematon tyyppi
+                acc["Other"] = (acc["Other"] || 0) + 1;
+            }
+
             return acc;
         }, {});
 
@@ -57,7 +93,8 @@ function Chart() {
             return acc;
         }, {});
 
-        // Initialize new line chart values
+
+        // Initialize new line chart values for type
         const newLabelsType: (string)[] = []
         const newAvgScryfallPrice: (number)[] = [];
         const newAvgCardboarderPrice: (number)[] = [];
@@ -76,9 +113,68 @@ function Chart() {
             bonus: { count: 0, prices: [] }
         };
 
-        // Add updated data to the arrays 
-        deck.cards.forEach((card) => {
-            newLabelsType.push(card.name)
+
+        interface TypeData {
+            label: string;
+            sums: { [key: string]: number };   // esim. { eur: 12.5, usd: 14.3 }
+            counts: { [key: string]: number }; // montako korttia kullakin valuutalla
+        }
+
+        const resellerKeys: (keyof MtgjsonPriceSummary | 'scryfall')[] = [
+            "paperTcgplayer",
+            "paperCardmarket",
+            "paperCardkingdom",
+            "mtgoCardhoarder",
+            "scryfall" // Lisätty Scryfall
+        ];
+
+        const typeData: TypeData[] = [];
+
+        deck.cards.forEach(card => {
+            const primary = PRIMARY_TYPES.find(t => card.type_line.includes(t));
+
+            if (primary) {
+                let existing = typeData.find(t => t.label === primary);
+
+                if (!existing) {
+                    // Luodaan uusi objekti kaikille myyjille
+                    const sums: { [key: string]: number } = {};
+                    const counts: { [key: string]: number } = {};
+
+                    resellerKeys.forEach(key => {
+                        if (key === 'scryfall') {
+                            sums[key] = Number(card.prices?.eur) || 0;
+                            counts[key] = card.prices?.eur ? 1 : 0;
+                        } else {
+                            sums[key] = Number(card.mtgjson_prices?.[key]) || 0;  // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
+                            counts[key] = card.mtgjson_prices?.[key] ? 1 : 0;
+                        }
+                    });
+
+                    typeData.push({ label: primary, sums, counts });
+                } else {
+                    // Päivitetään olemassaoleva
+                    resellerKeys.forEach(key => {
+                        if (key === 'scryfall') {
+                            if (card.prices?.eur) {
+                                existing!.sums[key] += Number(card.prices.eur);
+                                existing!.counts[key] += 1;
+                            }
+                        } else {
+                            if (card.mtgjson_prices?.[key]) {
+                                existing!.sums[key] += Number(card.mtgjson_prices[key]);
+                                existing!.counts[key] += 1;
+                            }
+                        }
+                    });
+                }
+            }
+
+
+
+
+
+
             newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
             newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
             newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
@@ -91,7 +187,18 @@ function Chart() {
                 rarityStats[r].count++;
                 rarityStats[r].prices.push(parseFloat(card.prices.eur ?? "0"));
             }
+
         });
+
+        const avgpaperTcgplayer = typeData.map(t => t.counts.paperTcgplayer ? t.sums.paperTcgplayer / t.counts.paperTcgplayer : 0);
+        const newLineChartTypeDataScryfall = typeData.map(t => t.counts.scryfall ? t.sums.scryfall / t.counts.scryfall : 0);
+
+        console.log(avgpaperTcgplayer);
+
+        // chartin käyttöön
+        const newLineChartTypeLabels = typeData.map(t => t.label);
+
+
 
         function average(nums: number[]): number {
             return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
@@ -109,7 +216,7 @@ function Chart() {
         const newLabelsRarity = Object.keys(rarityStats) as Rarity[];
 
         // Update line chart rarity values
-        const newRarityAverages = [commonAverage,uncommonAverage,rareAverage,specialAverage,mythicAverage,bonusAverage ]
+        const newRarityAverages = [commonAverage, uncommonAverage, rareAverage, specialAverage, mythicAverage, bonusAverage]
 
         // Set Pie chart by rarity
         const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
@@ -132,8 +239,8 @@ function Chart() {
         setPieChartDataRarity(newPieDataRarity)
 
         // Update Line chart values
-        setLabelsType(newLabelsType)
-        setAvgPriceByTypeScryfall(newAvgScryfallPrice)
+        setLabelsType(newLineChartTypeLabels)
+        setAvgPriceByTypeScryfall(newLineChartTypeDataScryfall)
         setLabelsRarity(newLabelsRarity)
         setAvgPriceByRarityScryfall(newRarityAverages)
 
@@ -151,8 +258,8 @@ function Chart() {
             setScryfallData(newRarityAverages)
             setLabelsRarity(newLabelsRarity)
         } else if (activeButtonLineChart === "type") {
-            setScryfallData(newAvgScryfallPrice)
-            setxLabels(newLabelsType)
+            setScryfallData(newLineChartTypeDataScryfall)
+            setxLabels(newLineChartTypeLabels)
         }
     }, [deck]);
 
