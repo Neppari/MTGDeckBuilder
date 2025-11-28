@@ -32,6 +32,7 @@ function Chart() {
         }
     }
 
+
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
         uncommon: "#4CAF50",
@@ -40,16 +41,50 @@ function Chart() {
         mythic: "#FF5722",
     };
 
+        const PRIMARY_TYPES = [
+            "Artifact",
+            "Battle",
+            "Conspiracy",
+            "Creature",
+            "Dungeon",
+            "Enchantment",
+            "Instant",
+            "Kindred",
+            "Land",
+            "Phenomenon",
+            "Plane",
+            "Planeswalker",
+            "Scheme",
+            "Sorcery",
+            "Vanguard",
+        ];
+
     // This function is run everytime when deck object changes
     useEffect(() => {
         if (!deck) return;
         console.log("Deck changed:", deck);
 
-        // Calculate same type cards
+        // Laske kortit niiden primary typejen mukaan
         const typeCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
-            acc[card.type_line] = (acc[card.type_line] || 0) + 1;
+            // Ota type_linen ensimmäinen osa ennen "—" tai ennen subtypejä
+            const rawType = card.type_line.split("—")[0].trim();
+
+            // Erota sanat (esim. "Legendary Creature" -> ["Legendary","Creature"])
+            const typeParts = rawType.split(/\s+/);
+
+            // Etsi ensimmäinen sana, joka on primary type
+            const primaryType = typeParts.find(t => PRIMARY_TYPES.includes(t));
+
+            if (primaryType) {
+                acc[primaryType] = (acc[primaryType] || 0) + 1;
+            } else {
+                // fallback: tuntematon tyyppi
+                acc["Other"] = (acc["Other"] || 0) + 1;
+            }
+
             return acc;
         }, {});
+
 
         // Calculate same rarity cards
         const rarityCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
@@ -76,7 +111,7 @@ function Chart() {
             bonus: { count: 0, prices: [] }
         };
 
-        // Add updated data to the arrays 
+        // Add updated data to the arrays. Only Scryfall data is used for now
         deck.cards.forEach((card) => {
             newLabelsType.push(card.name)
             newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
@@ -109,7 +144,7 @@ function Chart() {
         const newLabelsRarity = Object.keys(rarityStats) as Rarity[];
 
         // Update line chart rarity values
-        const newRarityAverages = [commonAverage,uncommonAverage,rareAverage,specialAverage,mythicAverage,bonusAverage ]
+        const newRarityAverages = [commonAverage, uncommonAverage, rareAverage, specialAverage, mythicAverage, bonusAverage]
 
         // Set Pie chart by rarity
         const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
@@ -269,7 +304,7 @@ function Chart() {
                     ]}
                     width={200}
                     height={200}
-                    hideLegend={true}
+                    hideLegend={false}
                 /></Box>
             <Box sx={{
                 width: '43%',
@@ -296,7 +331,7 @@ function Chart() {
                         { data: ScryfallData, label: 'Scryfall', },
                     ]}
                     xAxis={[{ scaleType: 'point', data: xLabels }]}
-                    yAxis={[{ width: 50 }]}
+                    yAxis={[{ width: 50, label: '€', }]}
                     grid={{ vertical: true, horizontal: true }}
                     slotProps={{ legend: { position: { vertical: 'bottom' } } }}
                 />
