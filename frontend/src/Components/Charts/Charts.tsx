@@ -32,7 +32,6 @@ function Chart() {
         }
     }
 
-
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
         uncommon: "#4CAF50",
