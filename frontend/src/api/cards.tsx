@@ -1,17 +1,16 @@
-import { apiRequest } from "./restClient";
+import { Routes } from './routes';
+import { apiRequest, RestClientResult } from "./restClient";
 
-// Get a card by Scryfall ID
-export async function getCardById(scryfallId: string) {
-	return await apiRequest(`http://localhost:8080/api/cards/${scryfallId}`, {
-		method: "GET"
-	});
+export async function fetchCard(scryFallId: string) {
+  return await apiRequest(`${Routes.ClientBase}/api/cards/${scryFallId}`, {
+    method: "GET",
+  });
 }
 
-// Get a random card
-export async function getRandomCard() {
-	return await apiRequest("http://localhost:8080/api/cards/random", {
-		method: "GET"
-	});
+export async function fetchRandomCard() {
+  return await apiRequest(`${Routes.ClientBase}/api/cards/random`, {
+    method: "GET",
+  });
 }
 
 // Get a card by name

@@ -1,6 +1,7 @@
-import { apiRequest } from "./restClient";
+import { apiRequest, RestClientResult } from "./restClient";
 import { Routes } from "./routes";
 
+import type { Deck } from './decks';
 import { User } from '@auth0/auth0-spa-js';
 
 // Returns an access token string on successful login
@@ -29,4 +30,10 @@ export async function Login(user: User) {
 
   // TODO: Store access token?
   // result.data.accessToken;
+}
+
+export async function getDecksForUser(userId: string): Promise<RestClientResult<Deck[]>> {
+  return await apiRequest<Deck[]>(`${Routes.ClientBase}/api/users/${userId}/decks`, {
+    method: "GET",
+  });
 }

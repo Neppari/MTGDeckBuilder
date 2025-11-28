@@ -1,41 +1,42 @@
-import { DeckDto } from "../dto/DeckDto";
-import { apiRequest } from "./restClient";
+import { Routes } from './routes';
+import { apiRequest, RestClientResult } from "./restClient";
+import type { Card } from '../data/cards';
 
-// Create a new deck
-export async function createDeck(deckData: any) {
-	return await apiRequest<DeckDto>("http://localhost:8080/api/decks", {
-		method: "POST",
-		body: deckData
-	});
+export interface Deck {
+  id: string;
+  name: string;
+  cards: Card[];
+  createdAt: string;
 }
 
-// Update an existing deck
-export async function updateDeck(deckId: string, deckData: any) {
-	return await apiRequest<DeckDto>(`http://localhost:8080/api/decks/${deckId}`, {
-		method: "PUT",
-		body: deckData
-	});
+export async function fetchDecks(): Promise<RestClientResult<Deck[]>> {
+  return await apiRequest<Deck[]>(`${Routes.ClientBase}/api/decks`, {
+    method: "GET",
+  });
 }
 
-// Get a deck by ID
-export async function getDeck(deckId: string) {
-	return await apiRequest<DeckDto>(`http://localhost:8080/api/decks/${deckId}`, {
-		method: "GET"
-	});
+export async function getDeckById(deckId: string): Promise<RestClientResult<Deck>> {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks/${deckId}`, {
+    method: 'GET',
+  });
 }
 
-// Delete a deck by ID
-export async function deleteDeck(deckId: string) {
-	return await apiRequest(`http://localhost:8080/api/decks/${deckId}`, {
-		method: "DELETE"
-	});
+export async function createDeck(payload: Partial<Deck>): Promise<RestClientResult<Deck>> {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks`, {
+    method: 'POST',
+    body: payload,
+  });
 }
 
-// Get a random deck
-export async function getRandomDeck() {
-	return await apiRequest<DeckDto>("http://localhost:8080/api/decks/random", {
-		method: "GET"
-	});
+export async function deleteDeck(deckId: string): Promise<RestClientResult<void>> {
+  return await apiRequest<void>(`${Routes.ClientBase}/api/decks/${deckId}`, {
+    method: 'DELETE',
+  });
+}
+export async function fetchRandomDeck(): Promise<RestClientResult<Deck>> {
+  return await apiRequest<Deck>(`${Routes.ClientBase}/api/decks/random`, {
+    method: "GET",
+  });
 }
 
 // Get all decks for a user
