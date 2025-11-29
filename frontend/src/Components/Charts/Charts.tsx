@@ -11,6 +11,9 @@ import { CardDto } from '../../dto/CardDto';
 import { DeckDto } from '../../dto/DeckDto';
 import { Button } from '@mui/material';
 import { MtgjsonPriceSummary } from '../../dto/MtgjsonPriceSummary';
+import { calculateRaritySums } from '../../Services/CalculateLineChart';
+import { convertRaritySumsToArrays } from '../../Services/CalculateLineChart';
+import { updateLineChartDataTypes } from '../../Services/CalculateLineChart';
 
 
 
@@ -114,10 +117,11 @@ function Chart() {
         };
 
 
+
         interface TypeData {
             label: string;
-            sums: { [key: string]: number };   // esim. { eur: 12.5, usd: 14.3 }
-            counts: { [key: string]: number }; // montako korttia kullakin valuutalla
+            sums: { [key: string]: number };
+            counts: { [key: string]: number };
         }
 
         const resellerKeys: (keyof MtgjsonPriceSummary | 'scryfall')[] = [
@@ -125,61 +129,34 @@ function Chart() {
             "paperCardmarket",
             "paperCardkingdom",
             "mtgoCardhoarder",
-            "scryfall" // Lisätty Scryfall
+            "scryfall"
         ];
 
-        const typeData: TypeData[] = [];
+
+
+        // Saadaan jokaisen resellerin korttien summat rarityn perusteella
+        const raritySums = calculateRaritySums(deck.cards);
+
+        // Lasketaan keskiarvot ja luodaan jokaiselle resellerille oma array oikeassa rarity järjestyksessä
+        const arrays = convertRaritySumsToArrays(raritySums);
+
+        // Luodaan uudet arvot kaikille resellereille rarityn perusteella
+        const newScryfallRarityAverages = arrays["scryfall"];
+        const newTcgplayerRarityAverages = arrays["paperTcgplayer"];
+        const newCardmarketRarityAverages = arrays["paperCardmarket"];
+        const newCardkingdomRarityAverages = arrays["paperCardkingdom"];
+        const newMtgoCardhoarderAverages = arrays["mtgoCardhoarder"]
+
+
+        const typeData = updateLineChartDataTypes(deck.cards, newAvgScryfallPrice, newAvgCardboarderPrice, newAvgpaperCardkingdomPrice, newAvgPaperCardMarketPrice, newAvgTcgplayerPrice);
 
         deck.cards.forEach(card => {
-            const primary = PRIMARY_TYPES.find(t => card.type_line.includes(t));
-
-            if (primary) {
-                let existing = typeData.find(t => t.label === primary);
-
-                if (!existing) {
-                    // Luodaan uusi objekti kaikille myyjille
-                    const sums: { [key: string]: number } = {};
-                    const counts: { [key: string]: number } = {};
-
-                    resellerKeys.forEach(key => {
-                        if (key === 'scryfall') {
-                            sums[key] = Number(card.prices?.eur) || 0;
-                            counts[key] = card.prices?.eur ? 1 : 0;
-                        } else {
-                            sums[key] = Number(card.mtgjson_prices?.[key]) || 0;  // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
-                            counts[key] = card.mtgjson_prices?.[key] ? 1 : 0;
-                        }
-                    });
-
-                    typeData.push({ label: primary, sums, counts });
-                } else {
-                    // Päivitetään olemassaoleva
-                    resellerKeys.forEach(key => {
-                        if (key === 'scryfall') {
-                            if (card.prices?.eur) {
-                                existing!.sums[key] += Number(card.prices.eur);
-                                existing!.counts[key] += 1;
-                            }
-                        } else {
-                            if (card.mtgjson_prices?.[key]) {
-                                existing!.sums[key] += Number(card.mtgjson_prices[key]);
-                                existing!.counts[key] += 1;
-                            }
-                        }
-                    });
-                }
-            }
-
-
-
-
-
 
             newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
-            newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
-            newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
-            newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
-            newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
+            newAvgCardboarderPrice.push(Number(card.mtgjsonPrices?.mtgoCardhoarder ?? 0));
+            newAvgpaperCardkingdomPrice.push(Number(card.mtgjsonPrices?.paperCardkingdom ?? 0));
+            newAvgPaperCardMarketPrice.push(Number(card.mtgjsonPrices?.paperCardmarket ?? 0));
+            newAvgTcgplayerPrice.push(Number(card.mtgjsonPrices?.paperTcgplayer ?? 0));
 
             // Update rarityStats object
             if (card.rarity in rarityStats) {
@@ -187,17 +164,19 @@ function Chart() {
                 rarityStats[r].count++;
                 rarityStats[r].prices.push(parseFloat(card.prices.eur ?? "0"));
             }
-
         });
 
-        const avgpaperTcgplayer = typeData.map(t => t.counts.paperTcgplayer ? t.sums.paperTcgplayer / t.counts.paperTcgplayer : 0);
-        const newLineChartTypeDataScryfall = typeData.map(t => t.counts.scryfall ? t.sums.scryfall / t.counts.scryfall : 0);
 
-        console.log(avgpaperTcgplayer);
+        const newLineChartTypeDataScryfall = typeData.map(t => t.counts.scryfall ? t.sums.scryfall / t.counts.scryfall : 0);
+        const newLineChartTypeDataPaperTcgPlayer = typeData.map(t => t.counts.paperTcgplayer ? t.sums.paperTcgplayer / t.counts.paperTcgplayer : 0);
+        const newLineChartTypeDataPaperCardMarket = typeData.map(t => t.counts.paperCardmarket ? t.sums.paperCardmarket / t.counts.paperCardmarket : 0);
+        const newLineChartTypeDataPaperCardKingdom = typeData.map(t => t.counts.paperCardkingdom ? t.sums.paperCardkingdom / t.counts.paperCardkingdom : 0);
+        const newLineChartTypeDataMtgCardHoarder = typeData.map(t => t.counts.mtgoCardhoarder ? t.sums.mtgoCardhoarder / t.counts.mtgoCardhoarder : 0);
+
+
 
         // chartin käyttöön
         const newLineChartTypeLabels = typeData.map(t => t.label);
-
 
 
         function average(nums: number[]): number {
@@ -234,15 +213,35 @@ function Chart() {
             color: "#" + Math.floor(Math.random() * 16777215).toString(16),
         }));
 
+
         // Update Pie chart values
         setPieChartDataType(newPieDataType);
         setPieChartDataRarity(newPieDataRarity)
 
+
+
         // Update Line chart values
+
+        //Type
         setLabelsType(newLineChartTypeLabels)
         setAvgPriceByTypeScryfall(newLineChartTypeDataScryfall)
+        setAvgPriceByTypeMtgCardHoarder(newLineChartTypeDataMtgCardHoarder)
+        setAvgPriceByTypePaperCardKingdom(newLineChartTypeDataPaperCardKingdom)
+        setAvgPriceByTypePaperCardMarket(newLineChartTypeDataPaperCardMarket)
+        setAvgPriceByTypePaperTcgPlayer(newLineChartTypeDataPaperTcgPlayer)
+
+
+
+        // Rarity
         setLabelsRarity(newLabelsRarity)
-        setAvgPriceByRarityScryfall(newRarityAverages)
+        setAvgPriceByRarityScryfall(newScryfallRarityAverages)
+
+
+
+        setAvgPriceByRarityMtgCardHoarder(newMtgoCardhoarderAverages)
+        setAvgPriceByRarityPaperCardKingdom(newCardkingdomRarityAverages)
+        setAvgPriceByRarityPaperCardMarket(newCardmarketRarityAverages)
+        setAvgPriceByRarityPaperTcgPlayer(newTcgplayerRarityAverages)
 
         // Checks that Pie chart is updated in real time when deck is modified
         if (activeButtonPieChart === "rarity") {
@@ -253,55 +252,42 @@ function Chart() {
             setPieChartData(pieChartDataColor);
         }
 
-        // Checks that Line chart is updated in real time when deck is modified
+        // Checks that Line chart is updated in real time when deck is modified 
         if (activeButtonLineChart === "rarity") {
             setScryfallData(newRarityAverages)
+            setPaperTcgplayerData(newTcgplayerRarityAverages)
+            setPaperCardmarketData(newCardmarketRarityAverages)
+            setPaperCardKingdomData(newCardkingdomRarityAverages)
+            setMtgCardHoarderData(newMtgoCardhoarderAverages)
+
+
             setLabelsRarity(newLabelsRarity)
         } else if (activeButtonLineChart === "type") {
             setScryfallData(newLineChartTypeDataScryfall)
+            setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
+            setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
+            setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
+            setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
             setxLabels(newLineChartTypeLabels)
         }
     }, [deck]);
 
-
-    // To be removed
-    interface Card {
-        prices: {
-            eur: string | null;
-        };
-    }
-    interface DataType {
-        data: Card[];
-    }
-
-    let AveragePrice = 0;
-    let sum = 0;
-    let nullCount = 0;
-
-    // Function to calculate average price from Scryfall. Skips null prices. Maybe implement same kind of function to the server/backend?
-    function CalculateScryfallAveragePrice(Data: DataType) {
-        nullCount = 0;
-        Data.data.forEach(card => {
-            if (card.prices.eur != null) {
-                sum += parseFloat(card.prices.eur);
-            }
-            else {
-                nullCount++;
-            }
-        });
-        AveragePrice = sum / (Data.data.length - nullCount);
-        return AveragePrice;
-    }
-
     // To be deleted
     const [avgPriceByTypeScryfall, setAvgPriceByTypeScryfall] = useState([1, 2, 3, 4, 5])
     const [avgPriceByColorScryfall, setAvgPriceByColorScryfall] = useState([1, 2, 3, 4, 5]);
-    const [avgPriceByRarityScryfall, setAvgPriceByRarityScryfall] = useState([1, 3, 3, 5, 8, 5]);
+    const [avgPriceByTypePaperTcgPlayer, setAvgPriceByTypePaperTcgPlayer] = useState([1, 2, 3, 4, 5]);
+    const [avgPriceByTypePaperCardMarket, setAvgPriceByTypePaperCardMarket] = useState([1, 2, 3, 4, 5]);
+    const [avgPriceByTypePaperCardKingdom, setAvgPriceByTypePaperCardKingdom] = useState([1, 2, 3, 4, 5]);
+    const [avgPriceByTypeMtgCardHoarder, setAvgPriceByTypeMtgCardHoarder] = useState([1, 2, 3, 4, 5]);
 
-    // To be deleted
-    const [avgPriceByTypeMTG, setAvgPriceByTypeMTG] = useState([3, 5, 4, 5, 7, 9]);
-    const [avgPriceByColorMTG, setAvgPriceByColorMTG] = useState([2, 2, 3, 4, 6, 8]);
-    const [avgPriceByRarityMTG, setAvgPriceByRarityMTG] = useState([3, 4, 9, 5, 11, 6]);
+
+
+    const [avgPriceByRarityScryfall, setAvgPriceByRarityScryfall] = useState<number[]>([]);
+    const [avgPriceByRarityPaperTcgPlayer, setAvgPriceByRarityPaperTcgPlayer] = useState<number[]>([]);
+    const [avgPriceByRarityPaperCardMarket, setAvgPriceByRarityPaperCardMarket] = useState<number[]>([]);
+    const [avgPriceByRarityPaperCardKingdom, setAvgPriceByRarityPaperCardKingdom] = useState<number[]>([]);
+    const [avgPriceByRarityMtgCardHoarder, setAvgPriceByRarityMtgCardHoarder] = useState<number[]>([]);
+
 
     // To be deleted
     const [LabelsType, setLabelsType] = useState(['Planeswalker', 'Sorcery', 'Instant']);
@@ -335,9 +321,14 @@ function Chart() {
         { id: 5, value: 30, label: 'Bonus', color: 'violet' },
     ]);
 
+
+
     // State for active data and labels for line chart
     const [ScryfallData, setScryfallData] = useState(avgPriceByTypeScryfall);
-    const [MTGData, setMTGData] = useState(avgPriceByTypeMTG);
+    const [PaperTcgplayerData, setPaperTcgplayerData] = useState([1, 2, 2]);
+    const [PaperCardmarketData, setPaperCardmarketData] = useState([1, 1, 1]);
+    const [PaperCardKingdomData, setPaperCardKingdomData] = useState([2, 2, 2]);
+    const [MtgCardHoarderData, setMtgCardHoarderData] = useState([3, 3, 3]);
     const [xLabels, setxLabels] = useState(LabelsType);
 
     //State for active data for pie chart
@@ -376,7 +367,7 @@ function Chart() {
                     ]}
                     width={200}
                     height={200}
-                    hideLegend={true}
+                    hideLegend={false}
                 /></Box>
             <Box sx={{
                 width: '43%',
@@ -390,17 +381,40 @@ function Chart() {
                 flexDirection: 'column',
                 padding: 3,
             }}>
+
                 <ChartHeadingContainer
                     activeButton={activeButtonLineChart}
                     setActiveButton={setActiveButtonLineChart}
-                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall), setMTGData(avgPriceByColorMTG), setxLabels(LabelsColor)]}
-                    buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setMTGData(avgPriceByRarityMTG), setxLabels(LabelsRarity)]}
-                    buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setMTGData(avgPriceByTypeMTG), setxLabels(LabelsType)]}
+                    buttonColorOnclick={() => [
+                        setScryfallData(avgPriceByColorScryfall),
+                        setxLabels(LabelsColor)]}
+                    buttonRarityOnclick={() => [
+                        setScryfallData(avgPriceByRarityScryfall),
+                        setPaperTcgplayerData(avgPriceByRarityPaperTcgPlayer),
+                        setPaperCardmarketData(avgPriceByRarityPaperCardMarket),
+                        setPaperCardKingdomData(avgPriceByRarityPaperCardKingdom),
+                        setMtgCardHoarderData(avgPriceByRarityMtgCardHoarder),
+                        setxLabels(LabelsRarity)
+                    ]}
+                    buttonTypeOnclick={() => [
+                        setScryfallData(avgPriceByTypeScryfall),
+                        setPaperTcgplayerData(avgPriceByTypePaperTcgPlayer),
+                        setPaperCardmarketData(avgPriceByTypePaperCardMarket),
+                        setPaperCardKingdomData(avgPriceByTypePaperCardKingdom),
+                        setMtgCardHoarderData(avgPriceByTypeMtgCardHoarder),
+
+
+                        setxLabels(LabelsType)
+                    ]}
                 />
                 <LineChart
                     series={[
-                        { data: MTGData, label: 'MTGstand', },
+                        //{ data: MTGData, label: 'MTGstand', },
                         { data: ScryfallData, label: 'Scryfall', },
+                        { data: PaperTcgplayerData, label: 'Paper Tcgplayer' },
+                        { data: PaperCardmarketData, label: 'Paper Card market' },
+                        { data: PaperCardKingdomData, label: 'Paper Card Kingdom' },
+                        { data: MtgCardHoarderData, label: 'Mtg Card Hoarder' }
                     ]}
                     xAxis={[{ scaleType: 'point', data: xLabels }]}
                     yAxis={[{ width: 50, label: '€', }]}

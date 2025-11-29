@@ -14,5 +14,5 @@ export interface CardDto {
   scryfall_uri: string;
   prices: CardPrices;
   image_uris: CardImageUris;
-  mtgjson_prices?: MtgjsonPriceSummary;
+  mtgjsonPrices?: MtgjsonPriceSummary;
 }
