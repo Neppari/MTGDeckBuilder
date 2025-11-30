@@ -1,8 +1,8 @@
 import React from 'react';
-import type { Card } from '../data/cards';
+import type { CardDto } from '../data/cards';
 
 interface DeckCardProps {
-  card: Card;
+  card: CardDto;
 }
 
 const manaColorMap: Record<string, string> = {

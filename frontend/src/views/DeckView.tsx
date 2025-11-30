@@ -1,18 +1,19 @@
-import React from 'react';
-import Chart from "../Components/Charts/Charts"
-import KeyboardBackspaceOutlinedIcon from '@mui/icons-material/KeyboardBackspaceOutlined';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import { Box, Button, MenuItem, Select } from '@mui/material';
+import Chart from "../Components/Charts/Charts"
+
+import KeyboardBackspaceOutlinedIcon from '@mui/icons-material/KeyboardBackspaceOutlined';
+import { Box, MenuItem, Select } from '@mui/material';
+import { Button } from '@mui/material';
+
 import { DeckDto } from '../dto/DeckDto';
 
 import './DeckView.tsx.css';
+import { getUserDecks } from '../api/users';
+import { getDeckById } from '../api/decks';
 
-interface DeckViewProps {
-  onBack: () => void;
-  deck: DeckDto | null;
-}
-
-function DeckView({ onBack, deck }: DeckViewProps) {
+function DeckView() {
 
     function deleteDeck() {
         // Implement delete deck functionality here
@@ -33,16 +34,55 @@ function DeckView({ onBack, deck }: DeckViewProps) {
 
     const [currentSortMethod, setCurrentSortMethod] = React.useState<SortMethod>(SortMethod.PRICE);
 
+  const [deck, setDeck] = useState<DeckDto | null>(null);
+  const navigate = useNavigate();
+
+
+  function loadDecks() {
+    // Implement deck loading functionality here
+    console.log("Load decks function called");
+  }
+
+  useEffect(() => {
+    // Fetch decks once the user is authenticated and we have their id.
+    // This ensures decks are loaded immediately after login.
+    // if (isAuthenticated && user?.sub) {
+      loadDecks();
+    //}
+  }, [loadDecks]); // [isAuthenticated, user?.sub, loadDecks]);
+
     function gridSortMethodChanged(event: React.ChangeEvent<{ name?: string; value: unknown }>) {
         const value = event.target.value as SortMethod;
         setCurrentSortMethod(value);
         console.log("Grid sort method changed to: ", value);
     }
 
+    // Handle deck selection
+  const handleSelectDeck = async (deckId: string) => {
+    const res = await getDeckById(deckId);
+    if (res && res.isSuccess) {
+      setDeck(res.data);
+    }
+  };
+
+    // After deck deletion, refresh deck list and go home
+    const handleDeckDeleted = () => {
+      setDeck(null);
+      loadDecks();
+    };
+  
+    // After a deck is saved, refresh list and select the saved deck
+    const handleDeckSaved = (deck?: DeckDto) => {
+      loadDecks();
+      if (deck) {
+        setDeck(deck);
+      } 
+    };
+
     return (
         <>
             <div className='header'>
-                <Button onClick={onBack}><KeyboardBackspaceOutlinedIcon/> Back</Button>
+                <Button onClick={() => navigate('/')}><KeyboardBackspaceOutlinedIcon/> Back</Button>
 
                 <p>{deck?.name}</p>
                 <p>Deck stats</p>
