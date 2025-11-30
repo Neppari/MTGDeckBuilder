@@ -98,7 +98,17 @@ public class CardService {
      */
     public CardDto getRandomCard() {
         try {
-            return restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
+            CardDto card = restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
+
+            // Enrich the random card with MTGJSON price data in the same way
+            // as other card lookup methods do.
+            if (card != null) {
+                MtgjsonPriceSummary extraPrices =
+                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
+                card.setMtgjsonPrices(extraPrices);
+            }
+
+            return card;
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException("Random card not found from Scryfall",
@@ -118,12 +128,10 @@ public class CardService {
         try {
             CardDto card = restTemplate.getForObject(url, CardDto.class, uriVariables);
             if (card != null) {
-                // NOTE: This assumes the card identifier used in AllPricesToday.json
-                // matches the Scryfall ID we have here. If AllPricesToday is keyed
-                // by a different UUID (MTGJSON's own UUID), you can instead feed that
-                // identifier into this lookup.
+                // Convert Scryfall ID to MTGJSON UUID using the mapping from AllPrintings.json,
+                // then look up prices from AllPricesToday.json.
                 MtgjsonPriceSummary extraPrices =
-                        mtgjsonPriceService.findPricesForCard(card.getScryfallId());
+                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
                 card.setMtgjsonPrices(extraPrices);
             }
             return card;
