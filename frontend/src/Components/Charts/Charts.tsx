@@ -4,6 +4,7 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { PieChart } from '@mui/x-charts';
 import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
 import { useEffect, useState } from 'react';
+
 import { DeckDto } from '../../dto/DeckDto';
 import { calculateRaritySums, convertRaritySumsToArrays, updateLineChartDataTypes } from '../../Services/CalculateLineChart';
 
@@ -12,6 +13,11 @@ interface ChartProps {
 }
 
 function Chart({ deck }: ChartProps) {
+
+    // Capitalize rarity/type label helper
+function capitalize(str: string) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
@@ -157,16 +163,21 @@ function Chart({ deck }: ChartProps) {
         const mythicAverage = average(rarityStats.mythic.prices)
         const bonusAverage = average(rarityStats.mythic.prices)
 
-        // Update line chart rarity labels to match cards rarities 
-        const newLabelsRarity = Object.keys(rarityStats) as Rarity[];
+        // Capitalize rarity label helper
+        function capitalize(str: string) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Update line chart rarity labels to match cards rarities, capitalized
+        const newLabelsRarity = (Object.keys(rarityStats) as Rarity[]).map(capitalize);
 
         // Update line chart rarity values
         const newRarityAverages = [commonAverage, uncommonAverage, rareAverage, specialAverage, mythicAverage, bonusAverage]
 
-        // Set Pie chart by rarity
+        // Set Pie chart by rarity with capitalized labels
         const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
             id: index + 1,
-            label: key,
+            label: capitalize(key),
             value: value,
             color: RARITY_COLORS[key] || "#CCCCCC",
         }));
@@ -198,7 +209,7 @@ function Chart({ deck }: ChartProps) {
             .map(([rarity]) => rarity as Rarity);
 
         // Rarity
-        setLabelsRarity(usedRarities)
+        setLabelsRarity(usedRarities.map(capitalize))
         setAvgPriceByRarityScryfall(newScryfallRarityAverages)
         setAvgPriceByRarityMtgCardHoarder(newMtgoCardhoarderAverages)
         setAvgPriceByRarityPaperCardKingdom(newCardkingdomRarityAverages)
@@ -291,7 +302,10 @@ function Chart({ deck }: ChartProps) {
                 <PieChart
                     series={[
                         {
-                            data: pieChartData,
+                            data: pieChartData.map(d => ({
+                                ...d,
+                                label: capitalize(d.label)
+                            })),
                         },
                     ]}
                     width={200}
@@ -326,14 +340,13 @@ function Chart({ deck }: ChartProps) {
                 />
                 <LineChart
                     series={[
-                        //{ data: MTGData, label: 'MTGstand', },
                         { data: ScryfallData, label: 'Scryfall', },
                         { data: PaperTcgplayerData, label: 'Paper Tcgplayer' },
                         { data: PaperCardmarketData, label: 'Paper Card market' },
                         { data: PaperCardKingdomData, label: 'Paper Card Kingdom' },
                         { data: MtgCardHoarderData, label: 'Mtg Card Hoarder' }
                     ]}
-                    xAxis={[{ scaleType: 'point', data: xLabels }]}
+                    xAxis={[{ scaleType: 'point', data: xLabels.map(capitalize) }]}
                     yAxis={[{ width: 50, label: '€', }]}
                     grid={{ vertical: true, horizontal: true }}
                     slotProps={{ legend: { position: { vertical: 'bottom' } } }}

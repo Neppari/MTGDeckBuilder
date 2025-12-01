@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-import { Box, Button, MenuItem, Select } from '@mui/material';
+import { Box, Button, MenuItem, Select, Snackbar, Alert, Input, FormControl, FormHelperText, SelectChangeEvent } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import CasinoIcon from '@mui/icons-material/Casino';
@@ -12,7 +12,7 @@ import AddNewCardModal from '../Components/AddNewCardModal/AddNewCardModal';
 
 import type { DeckDto } from '../dto/DeckDto';
 import { fetchCard } from '../api/cards';
-import { deleteDeck, createDeck } from '../api/decks';
+import { deleteDeck, createDeck, updateDeck } from '../api/decks';
 
 import { useAuth0 } from '@auth0/auth0-react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -27,8 +27,11 @@ enum SortMethod {
 }
 
 const DeckPage: React.FC = () => {
-  const [currentSortMethod, setCurrentSortMethod] = React.useState<SortMethod>(SortMethod.PRICE);
+  const [currentSortMethod, setCurrentSortMethod] = React.useState<string>(SortMethod.PRICE.toString());
   const [deck, setDeck] = useState<DeckDto>();
+  const [nameError, setNameError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showError, setShowError] = useState(false);
   const [showAddCardModal, setShowAddCardModal] = useState(false);
 
   const navigate = useNavigate();
@@ -58,52 +61,73 @@ const DeckPage: React.FC = () => {
     }
   }, [location.key, searchParams]);
 
-  function gridSortMethodChanged(event: React.ChangeEvent<{ name?: string; value: unknown }>) {
-    const value = event.target.value as SortMethod;
+  function gridSortMethodChanged(event: SelectChangeEvent) {
+    const value = event.target.value;
     setCurrentSortMethod(value);
     console.log("Grid sort method changed to: ", value);
   }
 
   const handleDelete = async () => {
-    if (!deck?.id)
+    if (!deck?.id) {
       navigate('/');
-
+      return;
+    }
     try {
       const token = await getAccessTokenSilently();
       const res = await deleteDeck(deck!.id!, token);
       if (res && res.isSuccess) {
         navigate('/');
       } else {
-        console.error('Failed to delete deck', res);
+        setErrorMsg('Failed to delete deck');
+        setShowError(true);
       }
     } catch (err) {
-      console.error('Error deleting deck', err);
+      setErrorMsg('Error deleting deck');
+      setShowError(true);
     }
   };
 
   const handleSave = async () => {
+    if (!deck?.name || deck.name.trim() === '') {
+      setNameError(true);
+      return;
+    }
+    setNameError(false);
     try {
       const token = await getAccessTokenSilently();
-      const res = await createDeck(deck!, token);
+      let res;
+      if (deck?.id) {
+        res = await updateDeck(deck, token);
+      } else {
+        res = await createDeck(deck!, token);
+      }
       if (res && res.isSuccess) {
         setDeck(res.data as DeckDto);
       } else {
-        console.error('Failed to save deck', res);
+        setErrorMsg('Failed to save deck');
+        setShowError(true);
       }
     } catch (err) {
-      console.error('Error saving deck', err);
+      setErrorMsg('Error saving deck');
+      setShowError(true);
     }
   };
 
   const handleAddRandomCard = async () => {
     // For now request a single random card from the backend by using the "random" id.
     // Backend should route GET /api/cards/random to return a card object.
-    const res = await fetchCard('random');
-    if (res && res.isSuccess) {
-      const card = res.data as any; // typed as unknown from api client
-      setDeck(prev => prev ? { ...prev, cards: [...prev.cards, card] } : prev);
-    } else {
-      console.error('Failed to fetch random card', res);
+    try {
+      const res = await fetchCard('random');
+      if (res && res.isSuccess) {
+        const card = res.data as any; // typed as unknown from api client
+        setDeck(prev => prev ? { ...prev, cards: [...prev.cards, card] } : prev);
+      } else {
+        setErrorMsg('Failed to fetch random card');
+        setShowError(true);
+      }
+    } catch (err) {
+      setErrorMsg('Error fetching random card');
+      setShowError(true);
     }
   };
 
@@ -113,6 +137,9 @@ const DeckPage: React.FC = () => {
 
   return (
     <div className="page">
+      <Snackbar open={showError} autoHideDuration={6000} onClose={() => setShowError(false)}>
+        <Alert severity="error" onClose={() => setShowError(false)}>{errorMsg}</Alert>
+      </Snackbar>
       <div>
         <div className="deck-header">
           <div style={{ display: 'flex', gap: 8 }}>
@@ -121,8 +148,28 @@ const DeckPage: React.FC = () => {
             </Button>
 
             <div>
-              <p>{deck?.name}</p>
-              <p>Deck stats</p>
+              <FormControl error={(!deck?.name || deck.name.trim() === '')} variant="standard">
+                <Input
+                  value={deck?.name ?? ''}
+                  onChange={e => {
+                    const value = e.target.value;
+                    setDeck(prev => prev ? { ...prev, name: value } : prev);
+                    if (nameError && value.trim() !== '') {
+                      setNameError(false);
+                    }
+                  }}
+                  placeholder={(!deck?.name || deck.name.trim() === '') ? "Name is required" : "Deck name"}
+                  aria-label="Deck name"
+                />
+                {(!deck?.name || deck.name.trim() === '') && <FormHelperText>Name is required</FormHelperText>}
+              </FormControl>
+              <p>
+                Deck price: {
+                  deck?.cards && deck.cards.length > 0
+                    ? deck.cards.reduce((sum, card) => sum + (card.prices?.usd ? parseFloat(card.prices.usd) : 0), 0).toFixed(2)
+                    : '0.00'
+                } $
+              </p>
             </div>
           </div>
 
@@ -130,7 +177,7 @@ const DeckPage: React.FC = () => {
             <Button variant="contained" color="primary" startIcon={<SaveIcon />} onClick={handleSave}>
               Save deck
             </Button>
-            <Button variant="contained" color="error" disabled={deck?.id === null} startIcon={<DeleteIcon />} onClick={handleDelete}>
+            <Button variant="contained" color="error" startIcon={<DeleteIcon />} onClick={handleDelete}>
               Delete deck
             </Button>
           </div>
@@ -159,12 +206,12 @@ const DeckPage: React.FC = () => {
                   
                   <Select
                     value={currentSortMethod}
-                    //onChange={gridSortMethodChanged}
+                    onChange={gridSortMethodChanged}
                   >
-                    <MenuItem value={SortMethod.PRICE}>Price</MenuItem>
-                    <MenuItem value={SortMethod.COLOR}>Color</MenuItem>
-                    <MenuItem value={SortMethod.TYPE}>Type</MenuItem>
-                    <MenuItem value={SortMethod.RARITY}>Rarity</MenuItem>
+                    <MenuItem value={SortMethod.PRICE.toString()}>Price</MenuItem>
+                    <MenuItem value={SortMethod.COLOR.toString()}>Color</MenuItem>
+                    <MenuItem value={SortMethod.TYPE.toString()}>Type</MenuItem>
+                    <MenuItem value={SortMethod.RARITY.toString()}>Rarity</MenuItem>
                   </Select>
                 </div>
               </div>
@@ -176,9 +223,43 @@ const DeckPage: React.FC = () => {
                   </div>
               ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-                      {deck.cards.map((card) => (
-                          <DeckCard key={card.id} card={card} />
-                      ))}
+                    {(() => {
+                      let sortedCards = [...deck.cards];
+                      switch (Number(currentSortMethod)) {
+                        case SortMethod.PRICE:
+                          sortedCards.sort((a, b) => {
+                            const priceA = a.prices?.usd ? parseFloat(a.prices.usd) : 0;
+                            const priceB = b.prices?.usd ? parseFloat(b.prices.usd) : 0;
+                            return priceB - priceA;
+                          });
+                          break;
+                        case SortMethod.COLOR:
+                          sortedCards.sort((a, b) => {
+                            const colorA = a.colors?.[0] || '';
+                            const colorB = b.colors?.[0] || '';
+                            return colorA.localeCompare(colorB);
+                          });
+                          break;
+                        case SortMethod.TYPE:
+                          sortedCards.sort((a, b) => (a.type || '').localeCompare(b.type || ''));
+                          break;
+                        case SortMethod.RARITY:
+                          sortedCards.sort((a, b) => (a.rarity || '').localeCompare(b.rarity || ''));
+                          break;
+                        default:
+                          break;
+                      }
+                      return sortedCards.map((card, idx) => (
+                        <DeckCard
+                          key={card.id ?? idx}
+                          card={card}
+                          onDelete={() => {
+                            setDeck(prev => prev ? { ...prev, cards: prev.cards.filter((_, i) => i !== idx) } : prev);
+                          }}
+                          showPrice={true}
+                        />
+                      ));
+                    })()}
                   </div>
               )}
 

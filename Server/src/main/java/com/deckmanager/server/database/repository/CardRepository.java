@@ -1,14 +1,12 @@
 package com.deckmanager.server.database.repository;
 
-import java.util.UUID;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.deckmanager.server.database.models.CardModel;
 
 /*
  * Provides database access for CardModel entities.
  */
-public interface CardRepository extends JpaRepository<CardModel, UUID> {
+public interface CardRepository extends JpaRepository<CardModel, String> {
     
     /*
      * Finds a card by its Scryfall ID.

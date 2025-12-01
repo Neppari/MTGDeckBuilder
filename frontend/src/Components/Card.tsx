@@ -1,8 +1,11 @@
 import React from 'react';
-import type { CardDto } from '../data/cards';
+import DeleteIcon from '@mui/icons-material/Delete';
+import type { CardDto } from '../dto/CardDto';
 
 interface DeckCardProps {
   card: CardDto;
+  onDelete?: () => void;
+  showPrice?: boolean;
 }
 
 const manaColorMap: Record<string, string> = {
@@ -45,10 +48,20 @@ function renderManaCost(manaCost?: string | null) {
   );
 }
 
-export default function DeckCard({ card }: DeckCardProps) {
+function DeckCard({ card, onDelete, showPrice }: DeckCardProps) {
   return (
-    <div className="card">
+    <div className="card" style={{ position: 'relative' }}>
+      {card.image_uris?.normal && (
+        <img src={card.image_uris.normal} alt={card.name} style={{ width: '100%', maxHeight: 180, objectFit: 'contain', borderRadius: 8, marginBottom: 8 }} />
+      )}
       <h4>{card.name}</h4>
+      {showPrice && (
+        <div style={{ marginBottom: 8 }}>
+          <span style={{ fontWeight: 500, color: '#1976d2' }}>
+            Price: {card.prices?.usd ? parseFloat(card.prices.usd).toFixed(2) : '0.00'} $
+          </span>
+        </div>
+      )}
       <p>
         <strong>Type:</strong> {card.type}
       </p>
@@ -76,6 +89,17 @@ export default function DeckCard({ card }: DeckCardProps) {
         </p>
       )}
       <p className="description">{card.description}</p>
+      {typeof onDelete === 'function' && (
+        <button
+          style={{ position: 'absolute', top: 8, right: 8, background: '#fff', border: '1px solid #ccc', borderRadius: 4, cursor: 'pointer', padding: '2px 8px' }}
+          onClick={onDelete}
+          title="Remove card"
+        >
+          <DeleteIcon fontSize="small" />
+        </button>
+      )}
     </div>
   );
 }
+
+export default DeckCard;
