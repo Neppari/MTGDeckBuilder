@@ -43,9 +43,6 @@ export async function apiRequest<T = string>(
         ...headers,
     };
 
-
-    console.log("API Request:", { url, method, headers: finalHeaders, body });
-
     const response = await fetch(url, {
         method,
         headers: finalHeaders,

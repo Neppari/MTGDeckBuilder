@@ -32,7 +32,7 @@ export async function createDeck(payload: Partial<DeckDto>, token: string): Prom
 }
 
 export async function updateDeck(payload: Partial<DeckDto>, token: string): Promise<RestClientResult<DeckDto>> {
-  return await apiRequest<DeckDto>(`${Routes.ClientBase}/api/decks/`, {
+  return await apiRequest<DeckDto>(`${Routes.ClientBase}/api/decks`, {
     method: 'PUT',
     headers: {
       Authorization: `Bearer ${token}`,

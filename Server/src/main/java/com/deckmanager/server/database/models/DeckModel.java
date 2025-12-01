@@ -51,12 +51,20 @@ public class DeckModel {
         return deckName;
     }
 
+    public void setName(String name) {
+        this.deckName = name;
+    }
+
     public UserModel getUser() {
         return user;
     }
 
     public void setUser(UserModel model) {
-        user = model;
+        this.user = model;
+    }
+
+    public void setCards(Set<CardModel> cards) {
+        this.cards = cards;
     }
 
     public Set<CardModel> getCards() {

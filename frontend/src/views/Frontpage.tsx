@@ -9,6 +9,7 @@ import { fetchCard } from "../api/cards";
 import { DeckDto } from '../dto/DeckDto';
 import { useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
+import { Front } from '../Components/Front';
 
 export function Frontpage() {
 
@@ -66,7 +67,7 @@ export function Frontpage() {
 
   function ShowDeckView(deck?: DeckDto) {
     setSelectedDeck(deck || null);
-    navigate('/deck');
+    navigate('/deck', { state: { deck } });
   }
 
   return (
@@ -80,6 +81,7 @@ export function Frontpage() {
         <Alert severity="error" onClose={() => setShowError(false)}>{errorMsg}</Alert>
       </Snackbar>
       <>
+        <Front />
         <h2>Welcome to the Deck manager, {user?.name}</h2>
         <Button variant='contained' onClick={() => logout()}>Logout</Button>
       </>

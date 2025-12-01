@@ -14,10 +14,9 @@ interface ChartProps {
 
 function Chart({ deck }: ChartProps) {
 
-    // Capitalize rarity/type label helper
-function capitalize(str: string) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-}
+    function capitalize(str: string) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
 
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
@@ -113,7 +112,6 @@ function capitalize(str: string) {
 
         // Saadaan jokaisen resellerin korttien summat rarityn perusteella
         const raritySums = calculateRaritySums(deck.cards);
-        console.log('Deck ', deck)
 
         // Lasketaan keskiarvot ja luodaan jokaiselle resellerille oma array oikeassa rarity järjestyksessä
         const arrays = convertRaritySumsToArrays(raritySums);

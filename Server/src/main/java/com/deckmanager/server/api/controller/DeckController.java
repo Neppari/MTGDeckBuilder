@@ -89,17 +89,17 @@ public class DeckController {
      * @param deck The updated deck data.
      * @return The updated deck or a not found response.
      */
-    @PutMapping("/{id}")
-    public ResponseEntity<DeckDto> update(@PathVariable UUID id, @RequestBody DeckDto deck) {
-        LOGGER.debug("Updating deck with ID: {} and data: {}", id, deck);
+    @PutMapping
+    public ResponseEntity<DeckDto> update(@RequestBody DeckDto deck) {
+        LOGGER.debug("Updating deck with ID: {} and data: {}", deck.getId(), deck);
 
-        return deckService.update(id, deck)
+        return deckService.update(deck)
                 .map(updated -> {
                     LOGGER.debug("Updated deck: {}", updated);
                     return ResponseEntity.ok(updated);
                 })
                 .orElseGet(() -> {
-                    LOGGER.debug("Deck not found for update with ID: {}", id);
+                    LOGGER.debug("Deck not found for update with ID: {}", deck.getId());
                     return ResponseEntity.notFound().build();
                 });
     }

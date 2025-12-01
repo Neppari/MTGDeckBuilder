@@ -135,10 +135,29 @@ public class DeckService {
      * @param deck The deck data to update.
      * @return An Optional containing the updated deck if found, or empty if not found.
      */
-    public Optional<DeckDto> update(UUID id, DeckDto deck) {
-        LOGGER.info("Updating deck with id: {}", id);
-        // TODO: Implement update logic
-        throw new UnsupportedOperationException("Unimplemented method 'update'"); 
+    public Optional<DeckDto> update(DeckDto deck) {
+        LOGGER.info("Updating deck with id: {}", deck.getId());
+        Optional<DeckModel> existingDeckOpt = deckRepository.findById(deck.getId());
+        if (existingDeckOpt.isEmpty()) {
+            LOGGER.warn("Deck with id {} not found for update", deck.getId());
+            return Optional.empty();
+        }
+
+        DeckModel existingDeck = existingDeckOpt.get();
+
+        // Update deck name and other properties
+        existingDeck.setName(deck.getName());
+
+        // Update cards: clear and add new ones
+        existingDeck.getCards().clear();
+        for (CardDto cardDto : deck.getCards()) {
+            CardModel cardModel = cardRepository.save(new CardModel(cardDto));
+            existingDeck.getCards().add(cardModel);
+        }
+
+        DeckModel updatedDeck = deckRepository.save(existingDeck);
+        LOGGER.debug("Updated deck with id: {}", updatedDeck.getId());
+        return Optional.of(new DeckDto(updatedDeck));
     }
 
     /*

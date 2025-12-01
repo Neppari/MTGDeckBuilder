@@ -28,7 +28,6 @@ export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCard
         }
         else {
             const data = await resp.json();
-            console.log(data);
             setCard(data);
         }
     }
@@ -59,6 +58,10 @@ export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCard
                             Search for a card by name and add it to your deck
                         </Dialog.Description>
                     </div>
+                    {/* Scryfall link above card name field */}
+                    <div className="scryfall-link-container">
+                        <a href="https://scryfall.com/sets" target="_blank" rel="noopener noreferrer">Browse sets on Scryfall</a>
+                    </div>
                     <div className='input-and-search-button'>
                         <Autocomplete
                             freeSolo
@@ -81,17 +84,18 @@ export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCard
                         </Button>
                     </div>
                     <div className='results-container'>
-                        {showResults ? (
-                            <>
+                        {showResults && card ? (
+                            <div className="card-result-flex">
                                 <img src={card?.image_uris?.normal || ''} alt="Card image" className='card-model-image' />
-                                <Button
-                                    variant='outlined'
-                                    size='small'
-                                    sx={{ textTransform: 'capitalize' }}
-                                    onClick={() => { setShowResults(false); setCard(undefined); }}
-                                >Hide
-                                </Button>
-                            </>
+                                {/* Card stats on the right side */}
+                                <div className="card-stats-container">
+                                    <h3>{card.name}</h3>
+                                    <div><strong>Mana Cost:</strong> {card.mana_cost}</div>
+                                    <div><strong>Type:</strong> {card.type_line}</div>
+                                    <div><strong>Set:</strong> {card.set_name}</div>
+                                    {card.oracle_text && <div className="card-oracle-text"><strong>Text:</strong> {card.oracle_text}</div>}
+                                </div>
+                            </div>
                         ) : null}
                     </div>
                     <div className={'Actions'}>

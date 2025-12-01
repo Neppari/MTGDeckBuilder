@@ -12,7 +12,7 @@ import AddNewCardModal from '../Components/AddNewCardModal/AddNewCardModal';
 
 import type { DeckDto } from '../dto/DeckDto';
 import { fetchCard } from '../api/cards';
-import { deleteDeck, createDeck, updateDeck } from '../api/decks';
+import { deleteDeck, createDeck, updateDeck, getDeckById } from '../api/decks';
 
 import { useAuth0 } from '@auth0/auth0-react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
@@ -49,9 +49,7 @@ const DeckPage: React.FC = () => {
     // Otherwise, check for deck-id param
     const deckId = searchParams.get('deck-id');
     if (deckId) {
-      console.log('DeckPage loaded with deck-id:', deckId);
-      // Here you would fetch the deck by id
-      // fetchDeck(deckId).then(setDeck);
+      fetchDeckById(deckId).then(setDeck);
     } else {
       setDeck({
         name: '',
@@ -61,10 +59,28 @@ const DeckPage: React.FC = () => {
     }
   }, [location.key, searchParams]);
 
+    // Fetch a deck by id from the backend
+  async function fetchDeckById(deckId: string): Promise<DeckDto | undefined> {
+    try {
+      const token = await getAccessTokenSilently();
+      const res = await getDeckById(deckId, token);
+      if (res && res.isSuccess && res.data) {
+        return res.data as DeckDto;
+      } else {
+        setErrorMsg('Failed to fetch deck');
+        setShowError(true);
+        return undefined;
+      }
+    } catch (err) {
+      setErrorMsg('Error fetching deck');
+      setShowError(true);
+      return undefined;
+    }
+  }
+
   function gridSortMethodChanged(event: SelectChangeEvent) {
     const value = event.target.value;
     setCurrentSortMethod(value);
-    console.log("Grid sort method changed to: ", value);
   }
 
   const handleDelete = async () => {
@@ -222,7 +238,7 @@ const DeckPage: React.FC = () => {
                       <p className='num-cards'>Start adding cards to build your deck.</p>
                   </div>
               ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
                     {(() => {
                       let sortedCards = [...deck.cards];
                       switch (Number(currentSortMethod)) {
