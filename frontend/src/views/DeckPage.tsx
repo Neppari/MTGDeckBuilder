@@ -35,9 +35,27 @@ const DeckPage: React.FC = () => {
   const [showAddCardModal, setShowAddCardModal] = useState(false);
 
   const navigate = useNavigate();
-  const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const { getAccessTokenSilently } = useAuth0();
   const [searchParams] = useSearchParams();
   const location = useLocation();
+
+  const fetchDeckById = React.useCallback(async (deckId: string): Promise<DeckDto | undefined> => {
+    try {
+      const token = await getAccessTokenSilently();
+      const res = await getDeckById(deckId, token);
+      if (res && res.isSuccess && res.data) {
+        return res.data as DeckDto;
+      } else {
+        setErrorMsg('Failed to fetch deck');
+        setShowError(true);
+        return undefined;
+      }
+    } catch (err) {
+      setErrorMsg('Error fetching deck');
+      setShowError(true);
+      return undefined;
+    }
+  }, [getAccessTokenSilently]);
 
   useEffect(() => {
     // If deck is passed via navigation state, use it
@@ -57,26 +75,9 @@ const DeckPage: React.FC = () => {
         createdAt: new Date().toISOString(),
       });
     }
-  }, [location.key, searchParams]);
+  }, [location.key, searchParams, fetchDeckById, location.state?.deck]);
 
-    // Fetch a deck by id from the backend
-  async function fetchDeckById(deckId: string): Promise<DeckDto | undefined> {
-    try {
-      const token = await getAccessTokenSilently();
-      const res = await getDeckById(deckId, token);
-      if (res && res.isSuccess && res.data) {
-        return res.data as DeckDto;
-      } else {
-        setErrorMsg('Failed to fetch deck');
-        setShowError(true);
-        return undefined;
-      }
-    } catch (err) {
-      setErrorMsg('Error fetching deck');
-      setShowError(true);
-      return undefined;
-    }
-  }
+  // fetchDeckById is now wrapped in useCallback above
 
   function gridSortMethodChanged(event: SelectChangeEvent) {
     const value = event.target.value;
@@ -158,7 +159,7 @@ const DeckPage: React.FC = () => {
       </Snackbar>
       <div>
         <div className="deck-header">
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div>
             <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/')}>
               Back
             </Button>
@@ -189,7 +190,7 @@ const DeckPage: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div>
             <Button variant="contained" color="primary" startIcon={<SaveIcon />} onClick={handleSave}>
               Save deck
             </Button>
@@ -238,7 +239,7 @@ const DeckPage: React.FC = () => {
                       <p className='num-cards'>Start adding cards to build your deck.</p>
                   </div>
               ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+                  <div className='card-grid'>
                     {(() => {
                       let sortedCards = [...deck.cards];
                       switch (Number(currentSortMethod)) {

@@ -1,0 +1,72 @@
+/* Card.css - styles for DeckCard component */
+
+.card {
+  position: relative;
+}
+
+.card img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.card .price {
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #1976d2;
+}
+
+.card .description {
+  /* Add any specific description styles here */
+}
+
+.card .delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+
+.mana-cost {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mana-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mana-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  display: inline-block;
+}
+
+.mana-small {
+  color: #444;
+}
+
+.color-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+}
+
+.color-circle {
+  width: 14px;
+  height: 14px;
+  border-radius: 8px;
+  display: inline-block;
+}

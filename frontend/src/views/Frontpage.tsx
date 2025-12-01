@@ -5,21 +5,22 @@ import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import { useState, useEffect, useCallback } from 'react';
 import { getCurrentUserDecks } from "../api/users";
 import { fetchRandomDeck } from "../api/decks";
-import { fetchCard } from "../api/cards";
 import { DeckDto } from '../dto/DeckDto';
 import { useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Front } from '../Components/Front';
 
+import './Frontpage.css';
+
 export function Frontpage() {
 
-  const [selectedDeck, setSelectedDeck] = useState<DeckDto | null>(null);
+  const setSelectedDeck = useState<DeckDto | null>(null)[1];
   const [decks, setDecks] = useState<DeckDto[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showError, setShowError] = useState(false);
   const navigate = useNavigate();
 
-  const { user, isAuthenticated, getAccessTokenSilently, logout } = useAuth0();
+  const { user, getAccessTokenSilently, logout } = useAuth0();
 
   // Load decks for the currently logged-in user using the users API.
   const loadDecks = useCallback(async () => {
@@ -71,12 +72,7 @@ export function Frontpage() {
   }
 
   return (
-    <div className="page" style={{
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center'
-    }}>
+    <div className="page centered">
       <Snackbar open={showError} autoHideDuration={6000} onClose={() => setShowError(false)}>
         <Alert severity="error" onClose={() => setShowError(false)}>{errorMsg}</Alert>
       </Snackbar>
@@ -108,13 +104,13 @@ export function Frontpage() {
         flexDirection: 'column',
         padding: 3,
       }}>
-        <h3>Your Decks</h3>
+        <h3 className='card-grid-header-text'>Your Decks</h3>
         {decks.length === 0 ? (
           <p className='num-cards'>No decks found.</p>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+          <div className='card-grid'>
             {decks.map(deck => (
-              <div key={deck.id} style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '1rem', background: '#fff', cursor: 'pointer' }} onClick={() => ShowDeckView(deck)}>
+              <div key={deck.id} className='grid-card' onClick={() => ShowDeckView(deck)}>
                 <h3>{deck.name}</h3>
                 <p>{deck.cards.length} cards</p>
                 <p>

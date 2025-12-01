@@ -1,13 +1,14 @@
 import { Dialog, } from '@base-ui-components/react/dialog';
-import './AddNewCardModal.css';
-import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import TextField from '@mui/material/TextField';
 import { Button, } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Autocomplete from '@mui/material/Autocomplete';
-import { useEffect, useState } from 'react';
+
+import { useState } from 'react';
 import { CardDto } from '../../dto/CardDto';
+
+import './AddNewCardModal.css';
 
 interface AddNewCardModalProps {
     open: boolean;
@@ -67,7 +68,7 @@ export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCard
                             freeSolo
                             disablePortal
                             inputValue={inputValue}
-                            onInputChange={(event, newInputValue) => {
+                            onInputChange={(_, newInputValue) => {
                                 setInputValue(newInputValue);
                             }}
                             options={examples}
@@ -86,7 +87,7 @@ export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCard
                     <div className='results-container'>
                         {showResults && card ? (
                             <div className="card-result-flex">
-                                <img src={card?.image_uris?.normal || ''} alt="Card image" className='card-model-image' />
+                                <img src={card?.image_uris?.normal || ''} alt={card.name} className='card-model-image' />
                                 {/* Card stats on the right side */}
                                 <div className="card-stats-container">
                                     <h3>{card.name}</h3>
