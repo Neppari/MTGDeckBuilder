@@ -42,7 +42,7 @@ export function calculateRaritySums(cards: CardDto[]): RaritySummary[] {
                     sums[key] = Number(card.prices?.eur) || 0;
                     counts[key] = card.prices?.eur ? 1 : 0;
                 } else {
-                    const value = card.mtgjsonPrices?.[key];
+                    const value = card.mtgjson_prices?.[key];
                     sums[key] = Number(value) || 0;
                     counts[key] = value ? 1 : 0;
                 }
@@ -58,7 +58,7 @@ export function calculateRaritySums(cards: CardDto[]): RaritySummary[] {
                         existing!.counts[key] += 1;
                     }
                 } else {
-                    const value = card.mtgjsonPrices?.[key];
+                    const value = card.mtgjson_prices?.[key];
                     if (value) {
                         existing!.sums[key] += Number(value);
                         existing!.counts[key] += 1;
@@ -144,8 +144,8 @@ export function updateLineChartDataTypes(cards: CardDto[], newAvgScryfallPrice: 
                         sums[key] = Number(card.prices?.eur) || 0;
                         counts[key] = card.prices?.eur ? 1 : 0;
                     } else {
-                        sums[key] = Number(card.mtgjsonPrices?.[key]) || 0;  // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
-                        counts[key] = card.mtgjsonPrices?.[key] ? 1 : 0;
+                        sums[key] = Number(card.mtgjson_prices?.[key]) || 0;  // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
+                        counts[key] = card.mtgjson_prices?.[key] ? 1 : 0;
                     }
                 });
 
@@ -159,8 +159,8 @@ export function updateLineChartDataTypes(cards: CardDto[], newAvgScryfallPrice: 
                             existing!.counts[key] += 1;
                         }
                     } else {
-                        if (card.mtgjsonPrices?.[key]) {
-                            existing!.sums[key] += Number(card.mtgjsonPrices[key]);
+                        if (card.mtgjson_prices?.[key]) {
+                            existing!.sums[key] += Number(card.mtgjson_prices[key]);
                             existing!.counts[key] += 1;
                         }
                     }
@@ -168,11 +168,11 @@ export function updateLineChartDataTypes(cards: CardDto[], newAvgScryfallPrice: 
             }
         }
 
-        newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
-        newAvgCardboarderPrice.push(Number(card.mtgjsonPrices?.mtgoCardhoarder ?? 0));
-        newAvgpaperCardkingdomPrice.push(Number(card.mtgjsonPrices?.paperCardkingdom ?? 0));
-        newAvgPaperCardMarketPrice.push(Number(card.mtgjsonPrices?.paperCardmarket ?? 0));
-        newAvgTcgplayerPrice.push(Number(card.mtgjsonPrices?.paperTcgplayer ?? 0));
+        newAvgScryfallPrice.push(parseFloat(card.prices?.eur ?? "0"));
+        newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
+        newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
+        newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
+        newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
 
     });
 
