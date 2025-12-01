@@ -21,8 +21,8 @@ interface ChartProps {
 }
 
 function Chart({ deck }: ChartProps) {
+console.log('Saatu decki: ', deck)
 
-  
 
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
@@ -50,6 +50,8 @@ function Chart({ deck }: ChartProps) {
         "Sorcery",
         "Vanguard",
     ];
+
+
 
     // This function is run everytime when deck object changes
     useEffect(() => {
@@ -231,33 +233,33 @@ function Chart({ deck }: ChartProps) {
         setAvgPriceByRarityPaperCardMarket(newCardmarketRarityAverages)
         setAvgPriceByRarityPaperTcgPlayer(newTcgplayerRarityAverages)
 
-       /* // Checks that Pie chart is updated in real time when deck is modified
-        if (activeButtonPieChart === "rarity") {
-            setPieChartData(newPieDataRarity);
-        } else if (activeButtonPieChart === "type") {
-            setPieChartData(newPieDataType);
-        } else if (activeButtonPieChart === "color") {
-            setPieChartData(pieChartDataColor);
-        }
-
-        // Checks that Line chart is updated in real time when deck is modified 
-        if (activeButtonLineChart === "rarity") {
-            setScryfallData(newRarityAverages)
-            setPaperTcgplayerData(newTcgplayerRarityAverages)
-            setPaperCardmarketData(newCardmarketRarityAverages)
-            setPaperCardKingdomData(newCardkingdomRarityAverages)
-            setMtgCardHoarderData(newMtgoCardhoarderAverages)
-
-
-            setLabelsRarity(newLabelsRarity)
-        } else if (activeButtonLineChart === "type") {
-            setScryfallData(newLineChartTypeDataScryfall)
-            setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
-            setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
-            setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
-            setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
-            setxLabels(newLineChartTypeLabels)
-        }*/
+        /* // Checks that Pie chart is updated in real time when deck is modified
+         if (activeButtonPieChart === "rarity") {
+             setPieChartData(newPieDataRarity);
+         } else if (activeButtonPieChart === "type") {
+             setPieChartData(newPieDataType);
+         } else if (activeButtonPieChart === "color") {
+             setPieChartData(pieChartDataColor);
+         }
+ 
+         // Checks that Line chart is updated in real time when deck is modified 
+         if (activeButtonLineChart === "rarity") {
+             setScryfallData(newRarityAverages)
+             setPaperTcgplayerData(newTcgplayerRarityAverages)
+             setPaperCardmarketData(newCardmarketRarityAverages)
+             setPaperCardKingdomData(newCardkingdomRarityAverages)
+             setMtgCardHoarderData(newMtgoCardhoarderAverages)
+ 
+ 
+             setLabelsRarity(newLabelsRarity)
+         } else if (activeButtonLineChart === "type") {
+             setScryfallData(newLineChartTypeDataScryfall)
+             setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
+             setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
+             setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
+             setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
+             setxLabels(newLineChartTypeLabels)
+         }*/
     }, [deck]);
 
     // To be deleted
@@ -300,14 +302,23 @@ function Chart({ deck }: ChartProps) {
         { id: 4, value: 5, label: 'Type 5', color: '#00e000' },
     ]);
 
-    const [pieChartDataRarity, setPieChartDataRarity] = useState([
-        { id: 0, value: 10, label: 'Common', color: '#f4f4f4' },
-        { id: 1, value: 15, label: 'Uncommon', color: '#3b54e2' },
-        { id: 2, value: 20, label: 'Rare', color: 'black' },
-        { id: 3, value: 25, label: 'Special', color: '#d32626' },
-        { id: 4, value: 30, label: 'Mythic', color: '#00e000' },
-        { id: 5, value: 30, label: 'Bonus', color: 'violet' },
-    ]);
+    const [pieChartDataRarity, setPieChartDataRarity] = useState([{ id: 0, value: 10, label: 'Common', color: '#f4f4f4' }]);
+
+    // Calculate same rarity cards
+    const rarityCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
+        acc[card.rarity] = (acc[card.rarity] || 0) + 1;
+        return acc;
+    }, {});
+
+    // Set Pie chart by rarity
+    const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
+        id: index + 1,
+        label: key,
+        value: value,
+        color: RARITY_COLORS[key] || "#CCCCCC",
+    }));
+
+    setPieChartDataRarity(newPieDataRarity)
 
 
 
@@ -367,8 +378,8 @@ function Chart({ deck }: ChartProps) {
                 padding: 3,
                 width: 'calc(50% - (48px) - 8px)'
             }}>
-               <ChartHeadingContainer
-                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall),, setxLabels(LabelsColor)]}
+                <ChartHeadingContainer
+                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall), , setxLabels(LabelsColor)]}
                     buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setxLabels(LabelsRarity)]}
                     buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setxLabels(LabelsType)]}
                     title='Price Comparison'

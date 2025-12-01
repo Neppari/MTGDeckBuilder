@@ -24,6 +24,9 @@ export function Frontpage() {
         try {
           const result = await getUserDecks(user.sub);
           setDecks(result.data ?? []);
+          if (Array.isArray(result.data) == false) {
+            setDecks([]);
+          }
         } catch (error) {
           setDecks([]);
         }
@@ -55,7 +58,7 @@ export function Frontpage() {
     // Fetch decks once the user is authenticated and we have their id.
     // This ensures decks are loaded immediately after login.
     // if (isAuthenticated && user?.sub) {
-      loadDecks();
+    loadDecks();
     //}
   }, [loadDecks]); // [isAuthenticated, user?.sub, loadDecks]);
 
@@ -114,30 +117,30 @@ export function Frontpage() {
 
   }
 
-    return (
-  <div className="page" style={{
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center'
-  }}>
-        <>
-          <h2>Welcome to the Deck manager, {user?.name}</h2>
-          <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
-        </>
+  return (
+    <div className="page" style={{
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center'
+    }}>
+      <>
+        <h2>Welcome to the Deck manager, {user?.name}</h2>
+        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
+      </>
 
-        <p>Get a random deck to edit or start from scratch with a new deck</p>
+      <p>Get a random deck to edit or start from scratch with a new deck</p>
 
-        <div className='button-group'>
-          <Button variant="contained" startIcon={<LayersOutlinedIcon />} onClick={fetchRandomDeckFromApi}>
-            Get random deck
-          </Button>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => ShowDeckView()}>
-            Create new deck
-          </Button>
-        </div>
+      <div className='button-group'>
+        <Button variant="contained" startIcon={<LayersOutlinedIcon />} onClick={fetchRandomDeckFromApi}>
+          Get random deck
+        </Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => ShowDeckView()}>
+          Create new deck
+        </Button>
+      </div>
 
-        <div style={{ marginTop: 32, width: '100%', maxWidth: 800 }}>
+      <div style={{ marginTop: 32, width: '100%', maxWidth: 800 }}>
         <h3>Your Decks</h3>
         {decks.length === 0 ? (
           <p className='num-cards'>No decks found.</p>
@@ -154,21 +157,21 @@ export function Frontpage() {
         )}
       </div>
 
-        <div className='decks'>
-          {/* Responsive grid for decks */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-            {decks.map((deck) => (
-              <div key={deck.id!}
-                   style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '1rem', background: '#fff', cursor: 'pointer' }}
-                   onClick={() => ShowDeckView(deck)}>
-                {/* Render deck content here. Replace with your Deck component if needed. */}
-                <h3>{deck.name}</h3>
-                <p>{deck.cards.length} cards</p>
-              </div>
-            ))}
-          </div>
+      <div className='decks'>
+        {/* Responsive grid for decks */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+          {decks.map((deck) => (
+            <div key={deck.id!}
+              style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '1rem', background: '#fff', cursor: 'pointer' }}
+              onClick={() => ShowDeckView(deck)}>
+              {/* Render deck content here. Replace with your Deck component if needed. */}
+              <h3>{deck.name}</h3>
+              <p>{deck.cards.length} cards</p>
+            </div>
+          ))}
         </div>
-
       </div>
-    );
+
+    </div>
+  );
 }
