@@ -16,7 +16,7 @@ export interface CardDto {
   //prices: CardPrices;
   image_uris?: CardImageUris;
   //image_uris: CardImageUris;
-  mtgjson_prices?: MtgjsonPriceSummary;
+  mtgjsonPrices?: MtgjsonPriceSummary;
   
   // Temp from combining data sources
   type: string;
