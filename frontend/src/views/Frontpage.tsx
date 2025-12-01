@@ -18,27 +18,16 @@ export function Frontpage() {
 
   const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
 
-  useEffect(() => {
-    async function fetchDecks() {
-      try {
-        const token = await getAccessTokenSilently();
-        const result = await getCurrentUserDecks(token);
-        setDecks(result.data ?? []);
-      } catch (error) {
-        setDecks([]);
-      }
-    }
-    fetchDecks();
-  }, [getAccessTokenSilently]);
-
   // Load decks for the currently logged-in user using the users API.
   const loadDecks = useCallback(async () => {
     try {
       const token = await getAccessTokenSilently();
       const res = await getCurrentUserDecks(token);
-      if (res && res.isSuccess) {
-        setDecks(res.data as DeckDto[]);
+
+      if (res && res.isSuccess && Array.isArray(res.data)) {
+        setDecks(res.data);
       } else {
+        console.error('Unexpected decks response shape', res);
         setDecks([]);
       }
     } catch (err) {
