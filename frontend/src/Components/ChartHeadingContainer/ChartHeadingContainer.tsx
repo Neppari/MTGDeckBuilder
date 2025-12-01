@@ -4,13 +4,12 @@ import './ChartHeadingContainer.css';
 
 interface ChartHeadingContainerProps {
     buttonTypeOnclick: () => void;
-    buttonColorOnclick: () => void;
     buttonRarityOnclick: () => void;
     title: string;
     subtitle: string;
 }
 
-function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick, title, subtitle }: ChartHeadingContainerProps) {
+function ChartHeadingContainer({ buttonTypeOnclick, buttonRarityOnclick, title, subtitle }: ChartHeadingContainerProps) {
 
     const [activeButton, setActivateButton] = useState("x"); // x, y, or z
 
@@ -19,22 +18,28 @@ function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRa
             <h3>{title}</h3>
             <p>{subtitle}</p>
             <div className='buttons-container'>
-                <Button variant={activeButton === "x" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("x");
-                    buttonTypeOnclick()
-                }}
-                >Type
+                <Button
+                    variant={activeButton === "type" ? "contained" : "outlined"}
+                    onClick={() => {
+                        setActivateButton("type");
+                        buttonTypeOnclick();
+                    }}
+                >
+                    Type
                 </Button>
-                <Button variant={activeButton === "y" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("y");
-                    buttonColorOnclick()
-                }}
-                >Color
+
+              
+
+                <Button
+                    variant={activeButton === "rarity" ? "contained" : "outlined"}
+                    onClick={() => {
+                        setActivateButton("rarity");
+                        buttonRarityOnclick();
+                    }}
+                >
+                    Rarity
                 </Button>
-                <Button variant={activeButton === "z" ? "contained" : "outlined"} onClick={() => {
-                    setActivateButton("z");
-                    buttonRarityOnclick()
-                }}>Rarity</Button>
+
             </div>
         </div>
     )
