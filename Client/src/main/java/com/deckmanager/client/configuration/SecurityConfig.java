@@ -26,7 +26,11 @@ public class SecurityConfig {
                     "/swagger-ui.html",
                     "/swagger-ui/**"
                 ).permitAll()
-                // Protect BFF API endpoints.
+                // Allow fetching a random deck without auth (no user context needed).
+                .requestMatchers(
+                    "/api/decks/random"
+                ).permitAll()
+                // Protect remaining BFF API endpoints.
                 .requestMatchers(
                     "/api/users/login",
                     "/api/users/logout",

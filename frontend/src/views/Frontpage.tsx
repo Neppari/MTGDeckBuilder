@@ -44,8 +44,7 @@ export function Frontpage() {
   // Fetch a randomized 20-card deck from the server and show it
   const fetchRandomDeckFromApi = async () => {
     try {
-      const token = await getAccessTokenSilently();
-      const res = await fetchRandomDeck(token);
+      const res = await fetchRandomDeck();
       if (res && res.isSuccess) {
         const deck = res.data as DeckDto;
         setSelectedDeck(deck);
