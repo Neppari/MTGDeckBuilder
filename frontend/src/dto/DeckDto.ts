@@ -4,7 +4,7 @@ export interface DeckDto {
   id?: string;
   name: string;
   cards: CardDto[];
-  ownerId?: string;
+  // User ownership is handled on the server/BFF side via JWT-authenticated requests; no user id is required from the browser.
   createdAt: string;
   // price: number;
 }
