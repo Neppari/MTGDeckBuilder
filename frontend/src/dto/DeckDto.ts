@@ -5,4 +5,6 @@ export interface DeckDto {
   name: string;
   cards: CardDto[];
   ownerId?: string;
+  createdAt: string;
+  // price: number;
 }

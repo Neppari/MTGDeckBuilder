@@ -1,0 +1,46 @@
+.deck-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    height: 50px;
+    margin-bottom: 50px;
+}
+
+.cards {
+    margin-top: 20px;
+}
+
+.num-cards {
+    color: rgb(113, 113, 130)
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-left p {
+    margin: 0;
+}
+
+.header-right {
+    display: flex;
+    gap: 10px;
+}
+
+.no-cards {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.no-cards p {
+    margin: 5px 0;
+}

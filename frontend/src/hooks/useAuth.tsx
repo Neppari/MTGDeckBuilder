@@ -2,7 +2,7 @@
 
 import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
-import { loginUser, logoutUser } from "../api/authClient";
+import { Login, Logout } from "../api/users";
 
 export function useAuth() {
   const { user, isAuthenticated, loginWithRedirect, logout, isLoading } = useAuth0();
@@ -21,7 +21,7 @@ export function useAuth() {
       };
 
       if (user)
-        await loginUser(transformedUser);
+        await Login(transformedUser);
 
     } catch (error) {
       console.error("Error during login or fetching user:", error);
@@ -42,7 +42,7 @@ export function useAuth() {
   }, [isAuthenticated, isLoading, user]);
 
   const LogoutUser = async () => { 
-    await logoutUser(); // TODO: Not being invoked
+    await Logout(); // TODO: Not being invoked
     logout({ logoutParams: { returnTo: window.location.origin } });
   };
 

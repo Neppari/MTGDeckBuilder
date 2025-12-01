@@ -9,7 +9,13 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { useEffect, useState } from 'react';
 import { CardDto } from '../../dto/CardDto';
 
-function AddNewCardModal() {
+interface AddNewCardModalProps {
+    open: boolean;
+    onClose: () => void;
+    onAddCard: (card: CardDto) => void;
+}
+
+export default function AddNewCardModal({ open, onClose, onAddCard }: AddNewCardModalProps) {
 
     const [card, setCard] = useState<CardDto>();
     const [inputValue, setInputValue] = useState('');
@@ -22,13 +28,14 @@ function AddNewCardModal() {
         }
         else {
             const data = await resp.json();
+            console.log(data);
             setCard(data);
         }
     }
  
-    async function AddCardToDeck(card: any) {
-        console.log('Card: ' + card.name + ' is added to deck')
-        //Functionality to add card to the user's deck
+    async function AddCardToDeck(card: CardDto | undefined) {
+        if (!card) return;
+        onAddCard(card);
     }
 
     const examples = [
@@ -38,16 +45,13 @@ function AddNewCardModal() {
     ];
 
     return (
-        <Dialog.Root>
-            <Dialog.Trigger className={'dialog-trigger'}>
-                <AddIcon className={'AddIcon'} /> Add Cards
-            </Dialog.Trigger>
+        <Dialog.Root open={open} onOpenChange={(open) => { if (!open) onClose(); }}>
             <Dialog.Portal>
                 <Dialog.Backdrop className={'Backdrop'} />
                 <Dialog.Popup className={'Popup'}>
                     <div className='Heading-texts'>
                         <Dialog.Title className={'Title'}>Add Card to Deck
-                            <Dialog.Close className={'close-dialog-icon'}>
+                            <Dialog.Close className={'close-dialog-icon'} onClick={onClose}>
                                 <CloseIcon></CloseIcon>
                             </Dialog.Close>
                         </Dialog.Title>
@@ -91,7 +95,7 @@ function AddNewCardModal() {
                         ) : null}
                     </div>
                     <div className={'Actions'}>
-                        <Dialog.Close className={'close-dialog-button'}>Cancel</Dialog.Close>
+                        <Dialog.Close className={'close-dialog-button'} onClick={onClose}>Cancel</Dialog.Close>
                         <Button
                             variant="contained"
                             disabled={card === undefined}
@@ -106,5 +110,3 @@ function AddNewCardModal() {
         </Dialog.Root>
     );
 }
-
-export default AddNewCardModal;
