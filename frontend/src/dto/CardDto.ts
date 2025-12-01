@@ -12,12 +12,6 @@ export interface CardDto {
   set_name: string;
   rarity: string;
   scryfall_uri: string;
-<<<<<<< HEAD
-  prices: CardPrices;
-  image_uris: CardImageUris;
-  mtgjsonPrices?: MtgjsonPriceSummary;
-}
-=======
   prices?: CardPrices;
   //prices: CardPrices;
   image_uris?: CardImageUris;
@@ -31,4 +25,3 @@ export interface CardDto {
   // colors are Scryfall color identity letters, e.g. ["W"]
   colors?: string[];
 }
->>>>>>> origin/main
