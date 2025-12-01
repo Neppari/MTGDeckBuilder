@@ -141,6 +141,8 @@ function Chart({ deck }: ChartProps) {
                     buttonColorOnclick={() => setPieChartData(pieChartDataColor)}
                     buttonRarityOnclick={() => setPieChartData(pieChartDataRarity)}
                     buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
+                    title='Distribution'
+                    subtitle='Breakdown of cards'
                 />
                 <PieChart
                     series={[
@@ -167,6 +169,8 @@ function Chart({ deck }: ChartProps) {
                     buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall),  setMTGData(avgPriceByColorMTG), setxLabels(LabelsColor)]}
                     buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setMTGData(avgPriceByRarityMTG), setxLabels(LabelsRarity)]}
                     buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setMTGData(avgPriceByTypeMTG), setxLabels(LabelsType)]}
+                    title='Price Comparison'
+                    subtitle='Average prices by source'
                 />
                 <LineChart
                     series={[

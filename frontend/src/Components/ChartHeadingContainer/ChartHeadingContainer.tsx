@@ -2,20 +2,22 @@ import { Button } from "@mui/material";
 import { useState } from "react";
 import './ChartHeadingContainer.css';
 
+interface ChartHeadingContainerProps {
+    buttonTypeOnclick: () => void;
+    buttonColorOnclick: () => void;
+    buttonRarityOnclick: () => void;
+    title: string;
+    subtitle: string;
+}
 
-function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick }:
-    {
-        buttonTypeOnclick: () => void,
-        buttonColorOnclick: () => void,
-        buttonRarityOnclick: () => void
-    }) {
+function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick, title, subtitle }: ChartHeadingContainerProps) {
 
     const [activeButton, setActivateButton] = useState("x"); // x, y, or z
 
     return (
         <div className='chart-heading-container'>
-            <h3>Distribution</h3>
-            <p>Breakdown of cards</p>
+            <h3>{title}</h3>
+            <p>{subtitle}</p>
             <div className='buttons-container'>
                 <Button variant={activeButton === "x" ? "contained" : "outlined"} onClick={() => {
                     setActivateButton("x");

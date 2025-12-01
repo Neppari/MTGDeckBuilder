@@ -64,9 +64,11 @@ export function Frontpage() {
     try {
       const res = await fetchRandomDeck();
       if (res && res.isSuccess) {
-        // The API returns a Deck object (RestClientResult<Deck>)
-        setSelectedDeck(res.data as DeckDto);
-        // Refresh the list of decks in case the server persists this deck
+        const deck = res.data as DeckDto;
+        setSelectedDeck(deck);
+        // Pass the deck object via navigation state
+        navigate('/deck', { state: { deck } });
+        // Optionally refresh the list of decks
         loadDecks();
       } else {
         console.error('fetchRandomDeck failed', res);
@@ -80,7 +82,6 @@ export function Frontpage() {
     setSelectedDeck(deck || null);
     navigate('/deck');
   }
-
 
   // Create random deck and show it (connected to UI)
   // Keep previous single-card Scryfall test behavior here.
@@ -156,12 +157,13 @@ export function Frontpage() {
         <div className='decks'>
           {/* Responsive grid for decks */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-            {decks.map((deck, idx) => (
-              <div key={deck.id ?? idx}
+            {decks.map((deck) => (
+              <div key={deck.id!}
                    style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '1rem', background: '#fff', cursor: 'pointer' }}
                    onClick={() => ShowDeckView(deck)}>
                 {/* Render deck content here. Replace with your Deck component if needed. */}
-                <h3>{deck.name ?? 'Deck'}</h3>
+                <h3>{deck.name}</h3>
+                <p>{deck.cards.length} cards</p>
               </div>
             ))}
           </div>

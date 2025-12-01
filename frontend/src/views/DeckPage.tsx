@@ -8,13 +8,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 import Chart from '../Components/Charts/Charts';
 import DeckCard from '../Components/Card';
+import AddNewCardModal from '../Components/AddNewCardModal/AddNewCardModal';
 
 import type { DeckDto } from '../dto/DeckDto';
 import { fetchCard } from '../api/cards';
 import { deleteDeck, createDeck } from '../api/decks';
 
 import { useAuth0 } from '@auth0/auth0-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 
 import './DeckPage.css';
 
@@ -28,9 +29,34 @@ enum SortMethod {
 const DeckPage: React.FC = () => {
   const [currentSortMethod, setCurrentSortMethod] = React.useState<SortMethod>(SortMethod.PRICE);
   const [deck, setDeck] = useState<DeckDto>();
+  const [showAddCardModal, setShowAddCardModal] = useState(false);
 
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth0();
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+
+  useEffect(() => {
+    // If deck is passed via navigation state, use it
+    const deckFromState = location.state?.deck;
+    if (deckFromState) {
+      setDeck({ ...deckFromState }); // Ensure a new object reference for React state
+      return;
+    }
+    // Otherwise, check for deck-id param
+    const deckId = searchParams.get('deck-id');
+    if (deckId) {
+      console.log('DeckPage loaded with deck-id:', deckId);
+      // Here you would fetch the deck by id
+      // fetchDeck(deckId).then(setDeck);
+    } else {
+      setDeck({
+        name: '',
+        cards: [],
+        createdAt: new Date().toISOString(),
+      });
+    }
+  }, [location.key, searchParams]);
 
   function gridSortMethodChanged(event: React.ChangeEvent<{ name?: string; value: unknown }>) {
     const value = event.target.value as SortMethod;
@@ -39,17 +65,26 @@ const DeckPage: React.FC = () => {
   }
 
   const handleDelete = async () => {
-    const res = await deleteDeck(deck!.id!);
-    if (res && res.isSuccess) {
+    if (!deck?.id)
       navigate('/');
+
+    try {
+      const res = await deleteDeck(deck!.id!);
+      if (res && res.isSuccess) {
+        navigate('/');
+      } else {
+        console.error('Failed to delete deck', res);
+      }
+    } catch (err) {
+      console.error('Error deleting deck', err);
     }
   };
 
   const handleSave = async () => {
     try {
 
-      if (deck?.ownerId == null && isAuthenticated && user?.sub) {
-        deck!.ownerId = user.sub;
+      if (deck?.ownerId == null && isAuthenticated) {
+        deck!.ownerId = user?.sub; // TODO: Replace with actual user id
       }
 
       const res = await createDeck(deck!);
@@ -63,21 +98,20 @@ const DeckPage: React.FC = () => {
     }
   };
 
-  // TODO eti random kortti scryfallista ja lisää se näkymään
   const handleAddRandomCard = async () => {
     // For now request a single random card from the backend by using the "random" id.
     // Backend should route GET /api/cards/random to return a card object.
     const res = await fetchCard('random');
     if (res && res.isSuccess) {
       const card = res.data as any; // typed as unknown from api client
-      // setLocalDeck(prev => ({ ...prev, cards: [...prev.cards, card] }));
+      setDeck(prev => prev ? { ...prev, cards: [...prev.cards, card] } : prev);
     } else {
       console.error('Failed to fetch random card', res);
     }
   };
 
   function AddCard(){
-    console.log("Add card clicked");
+    setShowAddCardModal(true);
   }
 
   return (
@@ -123,7 +157,7 @@ const DeckPage: React.FC = () => {
                 </div>
 
                 <div className='header-right'>
-                  <Button variant="contained" onClick={() => AddCard()}>Add Card</Button>
+                  <Button variant="contained" onClick={AddCard}>Add Card</Button>
                   <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleAddRandomCard}>Add random card</Button>
                   
                   <Select
@@ -152,6 +186,16 @@ const DeckPage: React.FC = () => {
               )}
 
           </Box>
+        {showAddCardModal && (
+          <AddNewCardModal
+            open={showAddCardModal}
+            onClose={() => setShowAddCardModal(false)}
+            onAddCard={(card) => {
+              setDeck(prev => prev ? { ...prev, cards: [...prev.cards, card] } : prev);
+              setShowAddCardModal(false);
+            }}
+          />
+        )}
         </div>
 
       </div>
