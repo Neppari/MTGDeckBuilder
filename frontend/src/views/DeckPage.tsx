@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-import { Button } from '@mui/material';
+import { Box, Button, MenuItem, Select } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import CasinoIcon from '@mui/icons-material/Casino';
@@ -16,11 +16,27 @@ import { deleteDeck, createDeck } from '../api/decks';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useNavigate } from 'react-router-dom';
 
-const DeckPage: React.FC = () => {
-  const [deck, setDeck] = useState<DeckDto>();
-  const navigate = useNavigate();
+import './DeckPage.css';
 
+enum SortMethod {
+    PRICE,
+    COLOR,
+    TYPE,
+    RARITY
+}
+
+const DeckPage: React.FC = () => {
+  const [currentSortMethod, setCurrentSortMethod] = React.useState<SortMethod>(SortMethod.PRICE);
+  const [deck, setDeck] = useState<DeckDto>();
+
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth0();
+
+  function gridSortMethodChanged(event: React.ChangeEvent<{ name?: string; value: unknown }>) {
+    const value = event.target.value as SortMethod;
+    setCurrentSortMethod(value);
+    console.log("Grid sort method changed to: ", value);
+  }
 
   const handleDelete = async () => {
     const res = await deleteDeck(deck!.id!);
@@ -31,10 +47,13 @@ const DeckPage: React.FC = () => {
 
   const handleSave = async () => {
     try {
-      // Use createDeck API to persist the current local deck
+
+      if (deck?.ownerId == null && isAuthenticated && user?.sub) {
+        deck!.ownerId = user.sub;
+      }
+
       const res = await createDeck(deck!);
       if (res && res.isSuccess) {
-        // Notify parent and optionally pass the created deck
         setDeck(res.data as DeckDto);
       } else {
         console.error('Failed to save deck', res);
@@ -57,17 +76,26 @@ const DeckPage: React.FC = () => {
     }
   };
 
+  function AddCard(){
+    console.log("Add card clicked");
+  }
+
   return (
     <div className="page">
-      <div style={{ width: '100%', maxWidth: 1200 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div>
+        <div className="deck-header">
           <div style={{ display: 'flex', gap: 8 }}>
-            <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/')}>
+            <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/')}>
               Back
             </Button>
-            <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleAddRandomCard}>
-              Add random card
-            </Button>
+
+            <div>
+              <p>{deck?.name}</p>
+              <p>Deck stats</p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8 }}>
             <Button variant="contained" color="primary" startIcon={<SaveIcon />} onClick={handleSave}>
               Save deck
             </Button>
@@ -76,20 +104,55 @@ const DeckPage: React.FC = () => {
             </Button>
           </div>
         </div>
-                {/* Deck analytics / charts */}
-        <div style={{ marginTop: 32 }}>
-          <h3>Deck analytics</h3>
-          <Chart />
+        
+          <Chart deck={deck!} />
+
+          <div className='cards'>
+          <Box sx={{
+              borderRadius: 2,
+              border: '1.5px solid #E0E0E0',
+              bgcolor: '#FFFFFF',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: 3,
+          }}>
+              <div className='header'>
+                <div className='header-left'>
+                  <p>All cards</p>
+                  <p className='num-cards'>{deck?.cards.length} cards in this deck</p>
+                </div>
+
+                <div className='header-right'>
+                  <Button variant="contained" onClick={() => AddCard()}>Add Card</Button>
+                  <Button variant="contained" startIcon={<CasinoIcon />} onClick={handleAddRandomCard}>Add random card</Button>
+                  
+                  <Select
+                    value={currentSortMethod}
+                    //onChange={gridSortMethodChanged}
+                  >
+                    <MenuItem value={SortMethod.PRICE}>Price</MenuItem>
+                    <MenuItem value={SortMethod.COLOR}>Color</MenuItem>
+                    <MenuItem value={SortMethod.TYPE}>Type</MenuItem>
+                    <MenuItem value={SortMethod.RARITY}>Rarity</MenuItem>
+                  </Select>
+                </div>
+              </div>
+
+              {!deck || deck.cards.length === 0 ? (
+                  <div className='no-cards'>
+                      <p className='num-cards'>Your deck is empty.</p>
+                      <p className='num-cards'>Start adding cards to build your deck.</p>
+                  </div>
+              ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                      {deck.cards.map((card) => (
+                          <DeckCard key={card.id} card={card} />
+                      ))}
+                  </div>
+              )}
+
+          </Box>
         </div>
-
-
-        <h3 style={{ marginTop: 16 }}>Cards</h3>
-        <div className='cards-grid' style={{ marginTop: 8 }}>
-          {deck?.cards.map((card) => (
-            <DeckCard key={card.id} card={card} />
-          ))}
-        </div>
-
 
       </div>
     </div>

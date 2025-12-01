@@ -1,0 +1,12 @@
+.front-styles {
+    background-image: linear-gradient(to right bottom, oklch(0.623 0.214 259.815) 0%, oklch(0.558 0.288 302.321) 100%);
+    padding: 10px;
+    border-radius: 50%;
+    text-align: center;
+    color: white;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

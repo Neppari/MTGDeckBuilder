@@ -1,15 +1,23 @@
 import './Charts.css';
+
 import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts/LineChart';
+import { PieChart } from '@mui/x-charts';
+
+import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
+
 import SorceryData from '../../ScryfallTestData/Types/5SorceryObjects.json';
 import InstantData from '../../ScryfallTestData/Types/5InstantObjects.json';
 import PlaneswalkerData from '../../ScryfallTestData/Types/5PlaneswalkerObjects.json';
-import { PieChart } from '@mui/x-charts';
+
 import { useState } from 'react';
-import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
+import { DeckDto } from '../../dto/DeckDto';
 
+interface ChartProps {
+    deck: DeckDto;
+}
 
-function Chart() {
+function Chart({ deck }: ChartProps) {
 
     interface Card {
         prices: {
@@ -127,6 +135,7 @@ function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 3,
+                width: 'calc(50% - (48px) - 8px)'
             }}>
                 <ChartHeadingContainer
                     buttonColorOnclick={() => setPieChartData(pieChartDataColor)}
@@ -141,7 +150,8 @@ function Chart() {
                     ]}
                     width={200}
                     height={200}
-                /></Box>
+                />
+            </Box>
             <Box sx={{
                 borderRadius: 2,
                 border: '1.5px solid #E0E0E0',
@@ -151,6 +161,7 @@ function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 3,
+                width: 'calc(50% - (48px) - 8px)'
             }}>
                <ChartHeadingContainer
                     buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall),  setMTGData(avgPriceByColorMTG), setxLabels(LabelsColor)]}

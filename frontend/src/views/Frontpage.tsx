@@ -114,7 +114,12 @@ export function Frontpage() {
   }
 
     return (
-      <div className="page">
+  <div className="page" style={{
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center'
+  }}>
         <>
           <h2>Welcome to the Deck manager, {user?.name}</h2>
           <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
@@ -134,7 +139,7 @@ export function Frontpage() {
         <div style={{ marginTop: 32, width: '100%', maxWidth: 800 }}>
         <h3>Your Decks</h3>
         {decks.length === 0 ? (
-          <p>No decks found.</p>
+          <p className='num-cards'>No decks found.</p>
         ) : (
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {decks.map(deck => (
