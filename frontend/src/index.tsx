@@ -10,10 +10,9 @@ const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-const domain : string = "dev-40b57ggv2va488vi.us.auth0.com";
-const clientId : string = "9BYw8qxhorXhGIp9Zlbpi7KnvcoQ728t";
-// TODO: Configure a dedicated Auth0 API audience for the BFF and put its identifier here.
-// Example: const audience = "https://deckmanager-bff-api";
+const domain: string = "dev-d5dr4ipz8v3yerzf.eu.auth0.com";
+const clientId: string = "AN7tYf4Hf15BVSTZAWNjp31s1mIDWPXj";
+const audience: string = "https://deckmanager-bff-api";
 
 root.render(
   <React.StrictMode>
@@ -21,9 +20,8 @@ root.render(
       domain={domain}
       clientId={clientId}
       authorizationParams={{
-        redirect_uri: window.location.origin, // redirectUri
-        // TODO: Once an Auth0 API is configured, set its audience here so access tokens are issued for the BFF.
-        // audience,
+        redirect_uri: window.location.origin,
+        audience,
       }}
     >
       <BrowserRouter>

@@ -19,6 +19,7 @@ public class SecurityConfig {
         http
             // We use bearer tokens for auth; no server-side login form or CSRF tokens.
             .csrf(AbstractHttpConfigurer::disable)
+            .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
                 // Allow OpenAPI / Swagger without auth.
                 .requestMatchers(
@@ -26,7 +27,11 @@ public class SecurityConfig {
                     "/swagger-ui.html",
                     "/swagger-ui/**"
                 ).permitAll()
-                // Protect BFF API endpoints.
+                // Allow fetching a random deck without auth (no user context needed).
+                .requestMatchers(
+                    "/api/decks/random"
+                ).permitAll()
+                // Protect remaining BFF API endpoints.
                 .requestMatchers(
                     "/api/users/login",
                     "/api/users/logout",
@@ -41,4 +46,17 @@ public class SecurityConfig {
 
         return http.build();
     }
+
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+    var configuration = new org.springframework.web.cors.CorsConfiguration();
+    configuration.setAllowedOrigins(java.util.List.of("http://localhost:3000"));
+    configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    configuration.setAllowedHeaders(java.util.List.of("*"));
+    configuration.setAllowCredentials(true);
+
+    var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
+}
 }

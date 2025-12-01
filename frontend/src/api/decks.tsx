@@ -40,11 +40,8 @@ export async function deleteDeck(deckId: string, token: string): Promise<RestCli
   });
 }
 
-export async function fetchRandomDeck(token: string): Promise<RestClientResult<DeckDto>> {
+export async function fetchRandomDeck(): Promise<RestClientResult<DeckDto>> {
   return await apiRequest<DeckDto>(`${Routes.ClientBase}/api/decks/random`, {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
   });
 }

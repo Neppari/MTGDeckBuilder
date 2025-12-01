@@ -32,11 +32,16 @@ public class UserService {
      */
     public UserDto createOrFindUser(CreateUserPayload payload) {
         LOGGER.debug("Checking if user exists with payload: {}", payload);
-        UserModel existingUser = repo.findByAuth0Identifier(payload.getAuth0Identifier());
+        List<UserModel> existingUsers = repo.findAllByAuth0Identifier(payload.getAuth0Identifier());
 
-        if (existingUser != null) {
-            LOGGER.debug("Existing user '{}' found.", existingUser.getName());
-            return new UserDto(existingUser);
+        if (!existingUsers.isEmpty()) {
+            if (existingUsers.size() > 1) {
+                LOGGER.warn("Multiple users ({}) found for auth0Identifier '{}'. Returning the first one.",
+                        existingUsers.size(), payload.getAuth0Identifier());
+            } else {
+                LOGGER.debug("Existing user '{}' found.", existingUsers.get(0).getName());
+            }
+            return new UserDto(existingUsers.get(0));
         }
 
         LOGGER.info("No existing user found. Creating new user..");

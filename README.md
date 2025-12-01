@@ -50,6 +50,15 @@ For more information on running the application:
 - [Client documentation](./Client/README.md)
 - [Frontend documentation](./frontend/README.md)
 
+If you're not starting this project from a completely fresh table, it is advised to run the following postgres query/script in eg. PgAdmin4:
+ALTER TABLE cards
+ALTER COLUMN scryfall_id TYPE text,
+ALTER COLUMN image_uris TYPE text,
+ALTER COLUMN oracle_text TYPE text,
+ALTER COLUMN prices TYPE text,
+ALTER COLUMN scryfall_uri TYPE text,
+ALTER COLUMN set_name TYPE text;
+
 #### Running through Visual Studio Code
 
 ## Design

@@ -22,14 +22,19 @@ public class CardModel {
     private String name;
     private String typeLine;
     private String setName;
+
+    @Column(columnDefinition = "TEXT")
     private String oracleText;
+
     private String scryfallUri;
     private String rarity;
     private String manaCost;
 
+    @Column(columnDefinition = "TEXT")
     @Convert(converter = CardPricesConverter.class)
     private CardPrices prices = null;
 
+    @Column(columnDefinition = "TEXT")
     @Convert(converter = CardImageUrisConverter.class)
     private CardImageUris imageUris = null;
 
