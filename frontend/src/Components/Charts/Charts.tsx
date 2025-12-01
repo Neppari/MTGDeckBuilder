@@ -1,27 +1,17 @@
 import './Charts.css';
-
 import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PieChart } from '@mui/x-charts';
-
 import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
-
-import SorceryData from '../../ScryfallTestData/Types/5SorceryObjects.json';
-import InstantData from '../../ScryfallTestData/Types/5InstantObjects.json';
-import PlaneswalkerData from '../../ScryfallTestData/Types/5PlaneswalkerObjects.json';
-
 import { useEffect, useState } from 'react';
 import { DeckDto } from '../../dto/DeckDto';
-import { MtgjsonPriceSummary } from '../../dto/MtgjsonPriceSummary';
 import { calculateRaritySums, convertRaritySumsToArrays, updateLineChartDataTypes } from '../../Services/CalculateLineChart';
-import { Button } from '@mui/material';
 
 interface ChartProps {
     deck: DeckDto;
 }
 
 function Chart({ deck }: ChartProps) {
-
 
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
@@ -52,8 +42,6 @@ function Chart({ deck }: ChartProps) {
         "Vanguard",
     ];
 
-
-
     // This function is run everytime when deck object changes
     useEffect(() => {
         if (!deck || deck.cards.length === 0) {
@@ -69,7 +57,6 @@ function Chart({ deck }: ChartProps) {
             setPieChartData([]);
             return;
         }
-
 
         // Laske kortit niiden primary typejen mukaan
         const typeCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
@@ -125,16 +112,12 @@ function Chart({ deck }: ChartProps) {
         // Lasketaan keskiarvot ja luodaan jokaiselle resellerille oma array oikeassa rarity järjestyksessä
         const arrays = convertRaritySumsToArrays(raritySums);
 
-
         // Luodaan uudet arvot kaikille resellereille rarityn perusteella
         const newScryfallRarityAverages = arrays["scryfall"];
         const newTcgplayerRarityAverages = arrays["paperTcgplayer"];
         const newCardmarketRarityAverages = arrays["paperCardmarket"];
         const newCardkingdomRarityAverages = arrays["paperCardkingdom"];
         const newMtgoCardhoarderAverages = arrays["mtgoCardhoarder"]
-
-
-
 
         deck.cards.forEach(card => {
 
@@ -152,20 +135,15 @@ function Chart({ deck }: ChartProps) {
             }
         });
 
-
         const typeData = updateLineChartDataTypes(deck.cards, newAvgScryfallPrice, newAvgCardboarderPrice, newAvgpaperCardkingdomPrice, newAvgPaperCardMarketPrice, newAvgTcgplayerPrice);
-
         const newLineChartTypeDataScryfall = typeData.map(t => t.counts.scryfall ? t.sums.scryfall / t.counts.scryfall : 0);
         const newLineChartTypeDataPaperTcgPlayer = typeData.map(t => t.counts.paperTcgplayer ? t.sums.paperTcgplayer / t.counts.paperTcgplayer : 0);
         const newLineChartTypeDataPaperCardMarket = typeData.map(t => t.counts.paperCardmarket ? t.sums.paperCardmarket / t.counts.paperCardmarket : 0);
         const newLineChartTypeDataPaperCardKingdom = typeData.map(t => t.counts.paperCardkingdom ? t.sums.paperCardkingdom / t.counts.paperCardkingdom : 0);
         const newLineChartTypeDataMtgCardHoarder = typeData.map(t => t.counts.mtgoCardhoarder ? t.sums.mtgoCardhoarder / t.counts.mtgoCardhoarder : 0);
 
-
-
         // chartin käyttöön
         const newLineChartTypeLabels = typeData.map(t => t.label);
-
 
         function average(nums: number[]): number {
             return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
@@ -201,12 +179,9 @@ function Chart({ deck }: ChartProps) {
             color: "#" + Math.floor(Math.random() * 16777215).toString(16),
         }));
 
-
         // Update Pie chart values
         setPieChartDataType(newPieDataType);
         setPieChartDataRarity(newPieDataRarity)
-
-
 
         // Update Line chart values
         //Type
@@ -216,7 +191,6 @@ function Chart({ deck }: ChartProps) {
         setAvgPriceByTypePaperCardKingdom(newLineChartTypeDataPaperCardKingdom)
         setAvgPriceByTypePaperCardMarket(newLineChartTypeDataPaperCardMarket)
         setAvgPriceByTypePaperTcgPlayer(newLineChartTypeDataPaperTcgPlayer)
-
 
         // Suodata vain ne rarities, joita deckissä oikeasti on
         const usedRarities = Object.entries(rarityStats)
@@ -264,44 +238,19 @@ function Chart({ deck }: ChartProps) {
     const [avgPriceByTypePaperCardKingdom, setAvgPriceByTypePaperCardKingdom] = useState([1, 2, 3, 4, 5]);
     const [avgPriceByTypeMtgCardHoarder, setAvgPriceByTypeMtgCardHoarder] = useState([1, 2, 3, 4, 5]);
 
-
-
     const [avgPriceByRarityScryfall, setAvgPriceByRarityScryfall] = useState<number[]>([]);
     const [avgPriceByRarityPaperTcgPlayer, setAvgPriceByRarityPaperTcgPlayer] = useState<number[]>([]);
     const [avgPriceByRarityPaperCardMarket, setAvgPriceByRarityPaperCardMarket] = useState<number[]>([]);
     const [avgPriceByRarityPaperCardKingdom, setAvgPriceByRarityPaperCardKingdom] = useState<number[]>([]);
     const [avgPriceByRarityMtgCardHoarder, setAvgPriceByRarityMtgCardHoarder] = useState<number[]>([]);
 
-
     // To be deleted
     const [LabelsType, setLabelsType] = useState(['Planeswalker', 'Sorcery', 'Instant']);
     const [LabelsRarity, setLabelsRarity] = useState(['Common', 'Uncommon', 'Rare', 'Special', 'Mythic', 'Bonus']);
 
-
     // Pie chart data
-
     const [pieChartDataType, setPieChartDataType] = useState([{ id: 0, value: 10, label: 'Instant', color: '#f4f4f4' },]);
-
     const [pieChartDataRarity, setPieChartDataRarity] = useState([{ id: 0, value: 10, label: 'Common', color: '#f4f4f4' }]);
-
-    /*
-    // Calculate same rarity cards
-    const rarityCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
-        acc[card.rarity] = (acc[card.rarity] || 0) + 1;
-        return acc;
-    }, {});
-
-    // Set Pie chart by rarity
-    const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
-        id: index + 1,
-        label: key,
-        value: value,
-        color: RARITY_COLORS[key] || "#CCCCCC",
-    }));
-
-    setPieChartDataRarity(newPieDataRarity)
-*/
-
 
     // State for active data and labels for line chart
     const [ScryfallData, setScryfallData] = useState([1, 2, 3]);
@@ -339,7 +288,6 @@ function Chart({ deck }: ChartProps) {
                     title='Distribution'
                     subtitle='Breakdown of cards'
                 />
-
                 <PieChart
                     series={[
                         {
