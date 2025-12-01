@@ -13,14 +13,15 @@ public class DeckDto {
     private UUID id;
     private String name;
     private List<CardDto> cards = new ArrayList<>();
-    private UUID ownerId;
+    // Database user id of the owner. Set on the server / BFF side.
+    private UUID userId;
 
-    public UUID getOwnerId() {
-        return ownerId;
+    public UUID getUserId() {
+        return userId;
     }
 
-    public void setOwnerId(UUID ownerId) {
-        this.ownerId = ownerId;
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public DeckDto() {
@@ -75,7 +76,7 @@ public class DeckDto {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", cards=" + cards +
-                ", ownerId=" + ownerId +
+                ", userId=" + userId +
                 '}';
     }
 

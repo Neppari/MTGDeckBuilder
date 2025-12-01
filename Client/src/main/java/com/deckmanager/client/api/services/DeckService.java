@@ -31,6 +31,7 @@ public class DeckService {
      */
     public DeckDto createDeck(DeckDto deck) {
         LOGGER.debug("Creating deck: {}", deck);
+
         ResponseEntity<DeckDto> response = restTemplate.postForEntity(
             DeckEndpoints.getServerBase(),
             deck,
