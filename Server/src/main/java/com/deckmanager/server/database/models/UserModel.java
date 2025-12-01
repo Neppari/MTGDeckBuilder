@@ -44,7 +44,8 @@ public class UserModel {
         this.email = dto.getEmail();
         this.preferredUsername = dto.getPreferredUsername();
         this.nickname = dto.getNickname();
-        this.emailVerified = dto.getEmailVerified();
+        // Treat a missing/null emailVerified as false to avoid NPEs when persisting.
+        this.emailVerified = Boolean.TRUE.equals(dto.getEmailVerified());
         this.picture = dto.getPicture();
         this.updatedAt = dto.getUpdatedAt();
         // this.additionalProperties = dto.getAdditionalProperties();
@@ -56,7 +57,8 @@ public class UserModel {
         this.preferredUsername = payload.getPreferredUsername();
         this.nickname = payload.getNickname();
         this.email = payload.getEmail();
-        this.emailVerified = payload.getEmailVerified();
+        // Treat a missing/null emailVerified as false (e.g. when the client omits it).
+        this.emailVerified = Boolean.TRUE.equals(payload.getEmailVerified());
         this.picture = payload.getPicture();
         this.updatedAt = payload.getUpdatedAt();
     }
