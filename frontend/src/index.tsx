@@ -10,15 +10,10 @@ const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
 
-const serverUrl = "http://localhost:8080";
 const domain : string = "dev-40b57ggv2va488vi.us.auth0.com";
 const clientId : string = "9BYw8qxhorXhGIp9Zlbpi7KnvcoQ728t";
-
-const useBackend = true;
-const useBackendRedirect = true;
-
-let backendRedirectUrl = useBackendRedirect ? `${serverUrl}/api/login?redirect=${window.location.origin}` : `${serverUrl}/api/login`;
-let redirectUri = useBackend ? backendRedirectUrl : window.location.origin;
+// TODO: Configure a dedicated Auth0 API audience for the BFF and put its identifier here.
+// Example: const audience = "https://deckmanager-bff-api";
 
 root.render(
   <React.StrictMode>
@@ -26,7 +21,9 @@ root.render(
       domain={domain}
       clientId={clientId}
       authorizationParams={{
-        redirect_uri: window.location.origin // redirectUri
+        redirect_uri: window.location.origin, // redirectUri
+        // TODO: Once an Auth0 API is configured, set its audience here so access tokens are issued for the BFF.
+        // audience,
       }}
     >
       <BrowserRouter>

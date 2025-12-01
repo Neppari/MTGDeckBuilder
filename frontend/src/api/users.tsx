@@ -4,7 +4,7 @@ import { Routes } from "./routes";
 import type { DeckDto } from '../dto/DeckDto';
 import { User } from '@auth0/auth0-spa-js';
 
-// Logs out the current user session in the BFF.
+// Logs out the current user in the BFF (stateless JWT; mostly for symmetry with Auth0 logout).
 export async function Logout(token: string) : Promise<RestClientResult<void>> {
   return await apiRequest<void>(`${Routes.ClientBase}/api/users/logout`, {
       method: "POST",

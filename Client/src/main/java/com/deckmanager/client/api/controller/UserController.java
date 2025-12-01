@@ -72,7 +72,7 @@ public class UserController {
 
     /*
      * Gets the decks of the currently logged-in user.
-     * The browser does not supply a user ID; we derive it from the server-side session.
+     * The browser does not supply a user ID; we derive it from the authenticated JWT.
      */
     @GetMapping("/me/decks")
     public ResponseEntity<DeckDto[]> getCurrentUserDecks(@AuthenticationPrincipal Jwt jwt) {
