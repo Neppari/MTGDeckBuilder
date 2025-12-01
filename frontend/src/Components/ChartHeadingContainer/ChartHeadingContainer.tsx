@@ -4,13 +4,12 @@ import './ChartHeadingContainer.css';
 
 interface ChartHeadingContainerProps {
     buttonTypeOnclick: () => void;
-    buttonColorOnclick: () => void;
     buttonRarityOnclick: () => void;
     title: string;
     subtitle: string;
 }
 
-function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRarityOnclick, title, subtitle }: ChartHeadingContainerProps) {
+function ChartHeadingContainer({ buttonTypeOnclick, buttonRarityOnclick, title, subtitle }: ChartHeadingContainerProps) {
 
     const [activeButton, setActivateButton] = useState("x"); // x, y, or z
 
@@ -29,15 +28,7 @@ function ChartHeadingContainer({ buttonTypeOnclick, buttonColorOnclick, buttonRa
                     Type
                 </Button>
 
-                <Button
-                    variant={activeButton === "color" ? "contained" : "outlined"}
-                    onClick={() => {
-                        setActivateButton("color");
-                        buttonColorOnclick();
-                    }}
-                >
-                    Color
-                </Button>
+              
 
                 <Button
                     variant={activeButton === "rarity" ? "contained" : "outlined"}

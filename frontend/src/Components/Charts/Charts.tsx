@@ -21,7 +21,6 @@ interface ChartProps {
 }
 
 function Chart({ deck }: ChartProps) {
-console.log('Saatu decki: ', deck)
 
 
     const RARITY_COLORS: Record<string, string> = {
@@ -32,6 +31,8 @@ console.log('Saatu decki: ', deck)
         mythic: "#FF5722",
     };
 
+    const [activeButtonLinechart, setActivateButtonLineChart] = useState("type");
+    const [activeButtonPiechart, setActivateButtonPieChart] = useState("type");
 
     const PRIMARY_TYPES = [
         "Artifact",
@@ -55,8 +56,19 @@ console.log('Saatu decki: ', deck)
 
     // This function is run everytime when deck object changes
     useEffect(() => {
-        if (!deck) return;
-        console.log("Deck changed:", deck);
+        if (!deck || deck.cards.length === 0) {
+            // Tyhjennä kaikki linechart datasetit
+            setScryfallData([]);
+            setPaperTcgplayerData([]);
+            setPaperCardmarketData([]);
+            setPaperCardKingdomData([]);
+            setMtgCardHoarderData([]);
+            setxLabels([]);
+
+            // Tyhjennä piechart datasetti
+            setPieChartData([]);
+            return;
+        }
 
 
         // Laske kortit niiden primary typejen mukaan
@@ -106,29 +118,13 @@ console.log('Saatu decki: ', deck)
             bonus: { count: 0, prices: [] }
         };
 
-
-
-        interface TypeData {
-            label: string;
-            sums: { [key: string]: number };
-            counts: { [key: string]: number };
-        }
-
-        const resellerKeys: (keyof MtgjsonPriceSummary | 'scryfall')[] = [
-            "paperTcgplayer",
-            "paperCardmarket",
-            "paperCardkingdom",
-            "mtgoCardhoarder",
-            "scryfall"
-        ];
-
-
-
         // Saadaan jokaisen resellerin korttien summat rarityn perusteella
         const raritySums = calculateRaritySums(deck.cards);
+        console.log('Deck ', deck)
 
         // Lasketaan keskiarvot ja luodaan jokaiselle resellerille oma array oikeassa rarity järjestyksessä
         const arrays = convertRaritySumsToArrays(raritySums);
+
 
         // Luodaan uudet arvot kaikille resellereille rarityn perusteella
         const newScryfallRarityAverages = arrays["scryfall"];
@@ -138,15 +134,15 @@ console.log('Saatu decki: ', deck)
         const newMtgoCardhoarderAverages = arrays["mtgoCardhoarder"]
 
 
-        const typeData = updateLineChartDataTypes(deck.cards, newAvgScryfallPrice, newAvgCardboarderPrice, newAvgpaperCardkingdomPrice, newAvgPaperCardMarketPrice, newAvgTcgplayerPrice);
+
 
         deck.cards.forEach(card => {
 
             newAvgScryfallPrice.push(parseFloat(card.prices?.eur ?? "0"));
-            newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
-            newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
-            newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
-            newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
+            newAvgCardboarderPrice.push(Number(card.mtgjsonPrices?.mtgoCardhoarder ?? 0));
+            newAvgpaperCardkingdomPrice.push(Number(card.mtgjsonPrices?.paperCardkingdom ?? 0));
+            newAvgPaperCardMarketPrice.push(Number(card.mtgjsonPrices?.paperCardmarket ?? 0));
+            newAvgTcgplayerPrice.push(Number(card.mtgjsonPrices?.paperTcgplayer ?? 0));
 
             // Update rarityStats object
             if (card.rarity in rarityStats) {
@@ -156,6 +152,8 @@ console.log('Saatu decki: ', deck)
             }
         });
 
+
+        const typeData = updateLineChartDataTypes(deck.cards, newAvgScryfallPrice, newAvgCardboarderPrice, newAvgpaperCardkingdomPrice, newAvgPaperCardMarketPrice, newAvgTcgplayerPrice);
 
         const newLineChartTypeDataScryfall = typeData.map(t => t.counts.scryfall ? t.sums.scryfall / t.counts.scryfall : 0);
         const newLineChartTypeDataPaperTcgPlayer = typeData.map(t => t.counts.paperTcgplayer ? t.sums.paperTcgplayer / t.counts.paperTcgplayer : 0);
@@ -211,7 +209,6 @@ console.log('Saatu decki: ', deck)
 
 
         // Update Line chart values
-
         //Type
         setLabelsType(newLineChartTypeLabels)
         setAvgPriceByTypeScryfall(newLineChartTypeDataScryfall)
@@ -221,50 +218,47 @@ console.log('Saatu decki: ', deck)
         setAvgPriceByTypePaperTcgPlayer(newLineChartTypeDataPaperTcgPlayer)
 
 
+        // Suodata vain ne rarities, joita deckissä oikeasti on
+        const usedRarities = Object.entries(rarityStats)
+            .filter(([rarity, stats]) => stats.count > 0)  // vain kortit, jotka esiintyvät
+            .map(([rarity]) => rarity as Rarity);
 
         // Rarity
-        setLabelsRarity(newLabelsRarity)
+        setLabelsRarity(usedRarities)
         setAvgPriceByRarityScryfall(newScryfallRarityAverages)
-
-
-
         setAvgPriceByRarityMtgCardHoarder(newMtgoCardhoarderAverages)
         setAvgPriceByRarityPaperCardKingdom(newCardkingdomRarityAverages)
         setAvgPriceByRarityPaperCardMarket(newCardmarketRarityAverages)
         setAvgPriceByRarityPaperTcgPlayer(newTcgplayerRarityAverages)
 
-        /* // Checks that Pie chart is updated in real time when deck is modified
-         if (activeButtonPieChart === "rarity") {
-             setPieChartData(newPieDataRarity);
-         } else if (activeButtonPieChart === "type") {
-             setPieChartData(newPieDataType);
-         } else if (activeButtonPieChart === "color") {
-             setPieChartData(pieChartDataColor);
-         }
- 
-         // Checks that Line chart is updated in real time when deck is modified 
-         if (activeButtonLineChart === "rarity") {
-             setScryfallData(newRarityAverages)
-             setPaperTcgplayerData(newTcgplayerRarityAverages)
-             setPaperCardmarketData(newCardmarketRarityAverages)
-             setPaperCardKingdomData(newCardkingdomRarityAverages)
-             setMtgCardHoarderData(newMtgoCardhoarderAverages)
- 
- 
-             setLabelsRarity(newLabelsRarity)
-         } else if (activeButtonLineChart === "type") {
-             setScryfallData(newLineChartTypeDataScryfall)
-             setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
-             setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
-             setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
-             setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
-             setxLabels(newLineChartTypeLabels)
-         }*/
+        // Checks that Pie chart is updated in real time when deck is modified
+        if (activeButtonPiechart == "rarity") {
+            setPieChartData(newPieDataRarity);
+        } else if (activeButtonPiechart == "type") {
+            setPieChartData(newPieDataType);
+        }
+
+        // Checks that Line chart is updated in real time when deck is modified 
+        if (activeButtonLinechart == "rarity") {
+            setScryfallData(newRarityAverages)
+            setPaperTcgplayerData(newTcgplayerRarityAverages)
+            setPaperCardmarketData(newCardmarketRarityAverages)
+            setPaperCardKingdomData(newCardkingdomRarityAverages)
+            setMtgCardHoarderData(newMtgoCardhoarderAverages)
+            setxLabels(newLabelsRarity)
+
+        } else if (activeButtonLinechart == "type") {
+            setScryfallData(newLineChartTypeDataScryfall)
+            setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
+            setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
+            setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
+            setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
+            setxLabels(newLineChartTypeLabels)
+        }
     }, [deck]);
 
     // To be deleted
     const [avgPriceByTypeScryfall, setAvgPriceByTypeScryfall] = useState([1, 2, 3, 4, 5])
-    const [avgPriceByColorScryfall, setAvgPriceByColorScryfall] = useState([1, 2, 3, 4, 5]);
     const [avgPriceByTypePaperTcgPlayer, setAvgPriceByTypePaperTcgPlayer] = useState([1, 2, 3, 4, 5]);
     const [avgPriceByTypePaperCardMarket, setAvgPriceByTypePaperCardMarket] = useState([1, 2, 3, 4, 5]);
     const [avgPriceByTypePaperCardKingdom, setAvgPriceByTypePaperCardKingdom] = useState([1, 2, 3, 4, 5]);
@@ -281,29 +275,16 @@ console.log('Saatu decki: ', deck)
 
     // To be deleted
     const [LabelsType, setLabelsType] = useState(['Planeswalker', 'Sorcery', 'Instant']);
-    const [LabelsColor, setLabelsColor] = useState(['Red', 'Black', 'White', 'Green', 'Blue']);
     const [LabelsRarity, setLabelsRarity] = useState(['Common', 'Uncommon', 'Rare', 'Special', 'Mythic', 'Bonus']);
 
 
     // Pie chart data
-    const [pieChartDataColor, setPieChartDataColor] = useState([
-        { id: 0, value: 10, label: 'White', color: '#f4f4f4' },
-        { id: 1, value: 15, label: 'Blue', color: '#3b54e2' },
-        { id: 2, value: 20, label: 'Black', color: 'black' },
-        { id: 3, value: 25, label: 'Red', color: '#d32626' },
-        { id: 4, value: 30, label: 'Green', color: '#00e000' },
-    ]);
 
-    const [pieChartDataType, setPieChartDataType] = useState([
-        { id: 0, value: 10, label: 'Instant', color: '#f4f4f4' },
-        { id: 1, value: 10, label: 'Sorcery', color: '#3b54e2' },
-        { id: 2, value: 25, label: 'Planeswalker', color: 'black' },
-        { id: 3, value: 15, label: 'Type 4', color: '#d32626' },
-        { id: 4, value: 5, label: 'Type 5', color: '#00e000' },
-    ]);
+    const [pieChartDataType, setPieChartDataType] = useState([{ id: 0, value: 10, label: 'Instant', color: '#f4f4f4' },]);
 
     const [pieChartDataRarity, setPieChartDataRarity] = useState([{ id: 0, value: 10, label: 'Common', color: '#f4f4f4' }]);
 
+    /*
     // Calculate same rarity cards
     const rarityCounts = deck.cards.reduce<Record<string, number>>((acc, card) => {
         acc[card.rarity] = (acc[card.rarity] || 0) + 1;
@@ -319,11 +300,11 @@ console.log('Saatu decki: ', deck)
     }));
 
     setPieChartDataRarity(newPieDataRarity)
-
+*/
 
 
     // State for active data and labels for line chart
-    const [ScryfallData, setScryfallData] = useState(avgPriceByTypeScryfall);
+    const [ScryfallData, setScryfallData] = useState([1, 2, 3]);
     const [PaperTcgplayerData, setPaperTcgplayerData] = useState([1, 2, 2]);
     const [PaperCardmarketData, setPaperCardmarketData] = useState([1, 1, 1]);
     const [PaperCardKingdomData, setPaperCardKingdomData] = useState([2, 2, 2]);
@@ -347,12 +328,14 @@ console.log('Saatu decki: ', deck)
                 width: 'calc(50% - (48px) - 8px)'
             }}>
                 <ChartHeadingContainer
-                    //activeButton={activeButtonPieChart}
-                    //setActiveButton={setActiveButtonPieChart}
-                    buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
-                    buttonColorOnclick={() => setPieChartData(pieChartDataColor)}
-                    buttonRarityOnclick={() => setPieChartData(pieChartDataRarity)}
-                    //buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
+                    buttonTypeOnclick={() => {
+                        setPieChartData(pieChartDataType);
+                        setActivateButtonPieChart('type');
+                    }}
+                    buttonRarityOnclick={() => {
+                        setPieChartData(pieChartDataRarity);
+                        setActivateButtonPieChart('rarity')
+                    }}
                     title='Distribution'
                     subtitle='Breakdown of cards'
                 />
@@ -379,9 +362,17 @@ console.log('Saatu decki: ', deck)
                 width: 'calc(50% - (48px) - 8px)'
             }}>
                 <ChartHeadingContainer
-                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall), , setxLabels(LabelsColor)]}
-                    buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setxLabels(LabelsRarity)]}
-                    buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setxLabels(LabelsType)]}
+                    buttonRarityOnclick={() => [
+                        setScryfallData(avgPriceByRarityScryfall),
+                        setxLabels(LabelsRarity),
+                        setActivateButtonLineChart('rarity')
+                    ]}
+                    buttonTypeOnclick={() => [
+                        setScryfallData(avgPriceByTypeScryfall),
+                        setxLabels(LabelsType),
+                        setActivateButtonLineChart('type')
+
+                    ]}
                     title='Price Comparison'
                     subtitle='Average prices by source'
                 />

@@ -42,7 +42,7 @@ export function calculateRaritySums(cards: CardDto[]): RaritySummary[] {
                     sums[key] = Number(card.prices?.eur) || 0;
                     counts[key] = card.prices?.eur ? 1 : 0;
                 } else {
-                    const value = card.mtgjson_prices?.[key];
+                    const value = card.mtgjsonPrices?.[key];
                     sums[key] = Number(value) || 0;
                     counts[key] = value ? 1 : 0;
                 }
@@ -58,7 +58,7 @@ export function calculateRaritySums(cards: CardDto[]): RaritySummary[] {
                         existing!.counts[key] += 1;
                     }
                 } else {
-                    const value = card.mtgjson_prices?.[key];
+                    const value = card.mtgjsonPrices?.[key];
                     if (value) {
                         existing!.sums[key] += Number(value);
                         existing!.counts[key] += 1;
@@ -126,10 +126,21 @@ interface TypeData {
 }
 
 
-export function updateLineChartDataTypes(cards: CardDto[], newAvgScryfallPrice: number[], newAvgCardboarderPrice: number[], newAvgpaperCardkingdomPrice: number[], newAvgPaperCardMarketPrice: number[], newAvgTcgplayerPrice: number[]) {
+export function updateLineChartDataTypes(
+    cards: CardDto[],
+    newAvgScryfallPrice: number[],
+    newAvgCardboarderPrice: number[],
+    newAvgpaperCardkingdomPrice: number[],
+    newAvgPaperCardMarketPrice: number[],
+    newAvgTcgplayerPrice: number[]
+) {
+    const typeData: {
+        label: string;
+        sums: { [key: string]: number };
+        counts: { [key: string]: number };
+    }[] = [];  // <-- Alustetaan tyhjäksi nollasta
 
     cards.forEach(card => {
-        // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
         const primary = PRIMARY_TYPES.find(t => card.type_line.includes(t));
 
         if (primary) {
@@ -140,42 +151,42 @@ export function updateLineChartDataTypes(cards: CardDto[], newAvgScryfallPrice: 
                 const counts: { [key: string]: number } = {};
 
                 resellerKeys.forEach(key => {
+                    let value = 0;
                     if (key === 'scryfall') {
-                        sums[key] = Number(card.prices?.eur) || 0;
-                        counts[key] = card.prices?.eur ? 1 : 0;
+                        value = card.prices?.eur ? Number(card.prices.eur) : 0;
                     } else {
-                        sums[key] = Number(card.mtgjson_prices?.[key]) || 0;  // PÄIVITETÄÄN LINE CHART TYPE HINNOILLA
-                        counts[key] = card.mtgjson_prices?.[key] ? 1 : 0;
+                        value = card.mtgjsonPrices?.[key] ? Number(card.mtgjsonPrices[key]) : 0;
                     }
+                    sums[key] = value;
+                    counts[key] = value > 0 ? 1 : 0;
                 });
 
                 typeData.push({ label: primary, sums, counts });
             } else {
-                // Päivitetään olemassaoleva
                 resellerKeys.forEach(key => {
+                    let value = 0;
                     if (key === 'scryfall') {
-                        if (card.prices?.eur) {
-                            existing!.sums[key] += Number(card.prices.eur);
-                            existing!.counts[key] += 1;
-                        }
+                        value = card.prices?.eur ? Number(card.prices.eur) : 0;
                     } else {
-                        if (card.mtgjson_prices?.[key]) {
-                            existing!.sums[key] += Number(card.mtgjson_prices[key]);
-                            existing!.counts[key] += 1;
-                        }
+                        value = card.mtgjsonPrices?.[key] ? Number(card.mtgjsonPrices[key]) : 0;
+                    }
+
+                    if (value > 0) {
+                        existing!.sums[key] += value;
+                        existing!.counts[key] += 1;
                     }
                 });
             }
         }
 
         newAvgScryfallPrice.push(parseFloat(card.prices?.eur ?? "0"));
-        newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
-        newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
-        newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
-        newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
-
+        newAvgCardboarderPrice.push(Number(card.mtgjsonPrices?.mtgoCardhoarder ?? 0));
+        newAvgpaperCardkingdomPrice.push(Number(card.mtgjsonPrices?.paperCardkingdom ?? 0));
+        newAvgPaperCardMarketPrice.push(Number(card.mtgjsonPrices?.paperCardmarket ?? 0));
+        newAvgTcgplayerPrice.push(Number(card.mtgjsonPrices?.paperTcgplayer ?? 0));
     });
 
-    return typeData
+    return typeData;
 }
+
 
