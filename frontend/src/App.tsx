@@ -1,56 +1,33 @@
 import './App.css';
 import { useAuth } from "./hooks/useAuth";
-import { useState } from 'react';
-
-import DeckView from "./DeckView";
-
+//import { BarChart } from '@mui/x-charts/BarChart';
 import { Button } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import CasinoIcon from '@mui/icons-material/Casino';
+import { Routes, Route, useNavigate } from 'react-router-dom';
+
+import DeckPage from './views/DeckPage';
+import { Frontpage } from './views/Frontpage';
+import { Front } from './Components/Front';
+
 
 function App() {
   const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
-  const [isDeckViewActive, setDeckViewActive] = useState(false);
 
+  // Auth0 loading..
   if (isLoading) return <p>Loading...</p>;
 
-  /*if (!isAuthenticated) {
-    return (
-      <div>
-        <p>You are not logged in. Please log in to continue.</p>
-        <Button onClick={() => LoginUser()}>Login</button>
-      </div>
-    );
-  }*/ 
-
-  if (isDeckViewActive)
-    return (
-      <DeckView onBack={() => setDeckViewActive(false)} />
-    );
+  if (!isAuthenticated) return(
+  <div className="page-content">
+      <Front />
+      <p>You are not logged in. Please log in to continue.</p>
+      <Button variant="contained" onClick={() => LoginUser()}>Login</Button>
+    </div>
+  );
 
   return (
-    <div className="page">
-      <>
-        <h2>Welcome to the Deck manager, {user?.name}</h2>
-        <Button variant='contained' onClick={() => LogoutUser()}>Logout</Button>
-      </>
-
-      <>
-        <p>Get a random deck to edit or start from scratch with a new deck</p>
-      </>
-
-      <div className='button-group'>
-
-        <Button variant="contained" startIcon={<CasinoIcon />} onClick={() => setDeckViewActive(true)}>
-          Get random deck
-        </Button>
-        <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={() => setDeckViewActive(true)}>
-          Create new deck
-        </Button>
-
-      </div>
-
-    </div>
+    <Routes>
+      <Route path="/" element={<Frontpage />} />
+      <Route path="/deck" element={<DeckPage />} />
+    </Routes>
   );
 }
 

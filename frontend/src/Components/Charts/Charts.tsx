@@ -1,40 +1,28 @@
 import './Charts.css';
+
 import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts/LineChart';
+import { PieChart } from '@mui/x-charts';
+
+import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
+
 import SorceryData from '../../ScryfallTestData/Types/5SorceryObjects.json';
 import InstantData from '../../ScryfallTestData/Types/5InstantObjects.json';
 import PlaneswalkerData from '../../ScryfallTestData/Types/5PlaneswalkerObjects.json';
-import { PieChart } from '@mui/x-charts';
+
 import { useEffect, useState } from 'react';
-import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
-import { CardDto } from '../../dto/CardDto';
 import { DeckDto } from '../../dto/DeckDto';
-import { Button } from '@mui/material';
 import { MtgjsonPriceSummary } from '../../dto/MtgjsonPriceSummary';
-import { calculateRaritySums } from '../../Services/CalculateLineChart';
-import { convertRaritySumsToArrays } from '../../Services/CalculateLineChart';
-import { updateLineChartDataTypes } from '../../Services/CalculateLineChart';
+import { calculateRaritySums, convertRaritySumsToArrays, updateLineChartDataTypes } from '../../Services/CalculateLineChart';
+import { Button } from '@mui/material';
 
+interface ChartProps {
+    deck: DeckDto;
+}
 
+function Chart({ deck }: ChartProps) {
 
-function Chart() {
-    // Variables to check that buttons and charts are showing same data. Default is type.
-    const [activeButtonPieChart, setActiveButtonPieChart] = useState("type");
-    const [activeButtonLineChart, setActiveButtonLineChart] = useState("type");
-
-    const [deck, setDeck] = useState<DeckDto>();
-
-    // Componentille tuleva käyttäjän dekki
-    async function GetDeck() {
-        const resp = await fetch("http://localhost:8081/api/decks/random")
-        if (!resp.ok) {
-            setDeck(undefined);
-        }
-        else {
-            const data = await resp.json();
-            setDeck(data);
-        }
-    }
+  
 
     const RARITY_COLORS: Record<string, string> = {
         common: "#9E9E9E",
@@ -152,17 +140,17 @@ function Chart() {
 
         deck.cards.forEach(card => {
 
-            newAvgScryfallPrice.push(parseFloat(card.prices.eur ?? "0"));
-            newAvgCardboarderPrice.push(Number(card.mtgjsonPrices?.mtgoCardhoarder ?? 0));
-            newAvgpaperCardkingdomPrice.push(Number(card.mtgjsonPrices?.paperCardkingdom ?? 0));
-            newAvgPaperCardMarketPrice.push(Number(card.mtgjsonPrices?.paperCardmarket ?? 0));
-            newAvgTcgplayerPrice.push(Number(card.mtgjsonPrices?.paperTcgplayer ?? 0));
+            newAvgScryfallPrice.push(parseFloat(card.prices?.eur ?? "0"));
+            newAvgCardboarderPrice.push(Number(card.mtgjson_prices?.mtgoCardhoarder ?? 0));
+            newAvgpaperCardkingdomPrice.push(Number(card.mtgjson_prices?.paperCardkingdom ?? 0));
+            newAvgPaperCardMarketPrice.push(Number(card.mtgjson_prices?.paperCardmarket ?? 0));
+            newAvgTcgplayerPrice.push(Number(card.mtgjson_prices?.paperTcgplayer ?? 0));
 
             // Update rarityStats object
             if (card.rarity in rarityStats) {
                 const r = card.rarity as Rarity;
                 rarityStats[r].count++;
-                rarityStats[r].prices.push(parseFloat(card.prices.eur ?? "0"));
+                rarityStats[r].prices.push(parseFloat(card.prices?.eur ?? "0"));
             }
         });
 
@@ -243,7 +231,7 @@ function Chart() {
         setAvgPriceByRarityPaperCardMarket(newCardmarketRarityAverages)
         setAvgPriceByRarityPaperTcgPlayer(newTcgplayerRarityAverages)
 
-        // Checks that Pie chart is updated in real time when deck is modified
+       /* // Checks that Pie chart is updated in real time when deck is modified
         if (activeButtonPieChart === "rarity") {
             setPieChartData(newPieDataRarity);
         } else if (activeButtonPieChart === "type") {
@@ -269,7 +257,7 @@ function Chart() {
             setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
             setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
             setxLabels(newLineChartTypeLabels)
-        }
+        }*/
     }, [deck]);
 
     // To be deleted
@@ -336,12 +324,7 @@ function Chart() {
 
     return (
         <div className='charts'>
-            <Button onClick={() => { GetDeck() }}>
-                Hae random deck
-            </Button>
             <Box sx={{
-                width: '43%',
-                height: 300,
                 borderRadius: 2,
                 border: '1.5px solid #E0E0E0',
                 bgcolor: '#ffffffff',
@@ -350,13 +333,17 @@ function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 3,
+                width: 'calc(50% - (48px) - 8px)'
             }}>
                 <ChartHeadingContainer
-                    activeButton={activeButtonPieChart}
-                    setActiveButton={setActiveButtonPieChart}
+                    //activeButton={activeButtonPieChart}
+                    //setActiveButton={setActiveButtonPieChart}
                     buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
                     buttonColorOnclick={() => setPieChartData(pieChartDataColor)}
                     buttonRarityOnclick={() => setPieChartData(pieChartDataRarity)}
+                    //buttonTypeOnclick={() => setPieChartData(pieChartDataType)}
+                    title='Distribution'
+                    subtitle='Breakdown of cards'
                 />
 
                 <PieChart
@@ -367,11 +354,9 @@ function Chart() {
                     ]}
                     width={200}
                     height={200}
-                    hideLegend={false}
-                /></Box>
+                />
+            </Box>
             <Box sx={{
-                width: '43%',
-                height: 300,
                 borderRadius: 2,
                 border: '1.5px solid #E0E0E0',
                 bgcolor: '#FFFFFF',
@@ -380,32 +365,14 @@ function Chart() {
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 3,
+                width: 'calc(50% - (48px) - 8px)'
             }}>
-
-                <ChartHeadingContainer
-                    activeButton={activeButtonLineChart}
-                    setActiveButton={setActiveButtonLineChart}
-                    buttonColorOnclick={() => [
-                        setScryfallData(avgPriceByColorScryfall),
-                        setxLabels(LabelsColor)]}
-                    buttonRarityOnclick={() => [
-                        setScryfallData(avgPriceByRarityScryfall),
-                        setPaperTcgplayerData(avgPriceByRarityPaperTcgPlayer),
-                        setPaperCardmarketData(avgPriceByRarityPaperCardMarket),
-                        setPaperCardKingdomData(avgPriceByRarityPaperCardKingdom),
-                        setMtgCardHoarderData(avgPriceByRarityMtgCardHoarder),
-                        setxLabels(LabelsRarity)
-                    ]}
-                    buttonTypeOnclick={() => [
-                        setScryfallData(avgPriceByTypeScryfall),
-                        setPaperTcgplayerData(avgPriceByTypePaperTcgPlayer),
-                        setPaperCardmarketData(avgPriceByTypePaperCardMarket),
-                        setPaperCardKingdomData(avgPriceByTypePaperCardKingdom),
-                        setMtgCardHoarderData(avgPriceByTypeMtgCardHoarder),
-
-
-                        setxLabels(LabelsType)
-                    ]}
+               <ChartHeadingContainer
+                    buttonColorOnclick={() => [setScryfallData(avgPriceByColorScryfall),, setxLabels(LabelsColor)]}
+                    buttonRarityOnclick={() => [setScryfallData(avgPriceByRarityScryfall), setxLabels(LabelsRarity)]}
+                    buttonTypeOnclick={() => [setScryfallData(avgPriceByTypeScryfall), setxLabels(LabelsType)]}
+                    title='Price Comparison'
+                    subtitle='Average prices by source'
                 />
                 <LineChart
                     series={[
