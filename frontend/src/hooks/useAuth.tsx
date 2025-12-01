@@ -1,48 +1,44 @@
 // useAuth.tsx
 
 import { useAuth0 } from "@auth0/auth0-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Login, Logout } from "../api/users";
 
 export function useAuth() {
-  const { user, isAuthenticated, loginWithRedirect, logout, isLoading } = useAuth0();
+  const { user, isAuthenticated, loginWithRedirect, logout, isLoading, getAccessTokenSilently } = useAuth0();
 
+  // Triggers the Auth0 login flow (redirect); BFF login is handled after auth completes.
   const LoginUser = async () => {
     if (isAuthenticated || isLoading)
         return;
     try {
-
       await loginWithRedirect();
-
-      const transformedUser = {
-        sub: user?.sub,
-        email: user?.email,
-        name: user?.name,
-      };
-
-      if (user)
-        await Login(transformedUser);
-
     } catch (error) {
-      console.error("Error during login or fetching user:", error);
+      console.error("Error during Auth0 login redirect:", error);
     }
   };
 
-  // TODO: Not working yet.
+  // Once Auth0 says we're authenticated, log in / ensure user in the BFF using a bearer token.
   useEffect(() => {
-    if (isAuthenticated && !isLoading) {
+    if (isAuthenticated && !isLoading && user) {
       (async () => {
         try {
-          const result = await LoginUser();
+          const token = await getAccessTokenSilently();
+          await Login(user, token);
         } catch (error) {
-          console.error("Error fetching user on page load:", error);
+          console.error("Error logging in user in BFF:", error);
         }
       })();
     }
-  }, [isAuthenticated, isLoading, user]);
+  }, [isAuthenticated, isLoading, user, getAccessTokenSilently]);
 
   const LogoutUser = async () => { 
-    await Logout(); // TODO: Not being invoked
+    try {
+      const token = await getAccessTokenSilently();
+      await Logout(token);
+    } catch (error) {
+      console.error("Error logging out user in BFF:", error);
+    }
     logout({ logoutParams: { returnTo: window.location.origin } });
   };
 

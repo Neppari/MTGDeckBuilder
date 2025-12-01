@@ -32,7 +32,7 @@ const DeckPage: React.FC = () => {
   const [showAddCardModal, setShowAddCardModal] = useState(false);
 
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth0();
+  const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
   const [searchParams] = useSearchParams();
   const location = useLocation();
 
@@ -69,7 +69,8 @@ const DeckPage: React.FC = () => {
       navigate('/');
 
     try {
-      const res = await deleteDeck(deck!.id!);
+      const token = await getAccessTokenSilently();
+      const res = await deleteDeck(deck!.id!, token);
       if (res && res.isSuccess) {
         navigate('/');
       } else {
@@ -82,12 +83,8 @@ const DeckPage: React.FC = () => {
 
   const handleSave = async () => {
     try {
-
-      if (deck?.ownerId == null && isAuthenticated) {
-        deck!.ownerId = user?.sub; // TODO: Replace with actual user id
-      }
-
-      const res = await createDeck(deck!);
+      const token = await getAccessTokenSilently();
+      const res = await createDeck(deck!, token);
       if (res && res.isSuccess) {
         setDeck(res.data as DeckDto);
       } else {

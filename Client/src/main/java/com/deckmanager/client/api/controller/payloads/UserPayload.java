@@ -4,6 +4,10 @@ import com.deckmanager.client.dto.UserDto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Currently unused for identity (which is taken from the validated JWT),
+ * but kept as an extension point for passing additional user metadata if needed.
+ */
 public class UserPayload {
     private UserDto user;
 

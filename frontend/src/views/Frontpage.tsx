@@ -3,7 +3,7 @@ import AddIcon from '@mui/icons-material/Add';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 
 import { useState, useEffect, useCallback } from 'react';
-import { getUserDecks } from "../api/users";
+import { getCurrentUserDecks } from "../api/users";
 import { fetchRandomDeck } from "../api/decks";
 import { fetchCard } from "../api/cards";
 import { DeckDto } from '../dto/DeckDto';
@@ -16,53 +16,36 @@ export function Frontpage() {
   const [decks, setDecks] = useState<DeckDto[]>([]);
   const navigate = useNavigate();
 
-  const { user, isAuthenticated } = useAuth0();
+  const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
 
-  useEffect(() => {
-    async function fetchDecks() {
-      if (user?.sub) {
-        try {
-          const result = await getUserDecks(user.sub);
-          setDecks(result.data ?? []);
-        } catch (error) {
-          setDecks([]);
-        }
-      }
-    }
-    fetchDecks();
-  }, [user?.sub]);
-
-  // Load decks for a specific user id using the users API.
-  const loadDecks = useCallback(async (userId?: string) => {
-    if (!userId) {
-      setDecks([]);
-      return;
-    }
+  // Load decks for the currently logged-in user using the users API.
+  const loadDecks = useCallback(async () => {
     try {
-      const res = await getUserDecks(userId);
-      if (res && res.isSuccess) {
-        setDecks(res.data as DeckDto[]);
+      const token = await getAccessTokenSilently();
+      const res = await getCurrentUserDecks(token);
+
+      if (res && res.isSuccess && Array.isArray(res.data)) {
+        setDecks(res.data);
       } else {
+        console.error('Unexpected decks response shape', res);
         setDecks([]);
       }
     } catch (err) {
       console.error('Failed to load decks', err);
       setDecks([]);
     }
-  }, []);
+  }, [getAccessTokenSilently]);
 
   useEffect(() => {
-    // Fetch decks once the user is authenticated and we have their id.
-    // This ensures decks are loaded immediately after login.
-    // if (isAuthenticated && user?.sub) {
-      loadDecks();
-    //}
-  }, [loadDecks]); // [isAuthenticated, user?.sub, loadDecks]);
+    // Fetch decks once when the component mounts.
+    loadDecks();
+  }, [loadDecks]);
 
   // Fetch a randomized 20-card deck from the server and show it
   const fetchRandomDeckFromApi = async () => {
     try {
-      const res = await fetchRandomDeck();
+      const token = await getAccessTokenSilently();
+      const res = await fetchRandomDeck(token);
       if (res && res.isSuccess) {
         const deck = res.data as DeckDto;
         setSelectedDeck(deck);

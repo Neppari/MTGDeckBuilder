@@ -49,6 +49,10 @@ public class UserDto {
         return id;
     }
 
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
     // Getters and setters for all fields
     public String getName() {
         return name;

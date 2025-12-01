@@ -1,8 +1,10 @@
 package com.deckmanager.client.api.controller;
 
 import com.deckmanager.client.dto.DeckDto;
+import com.deckmanager.client.dto.UserDto;
 import com.deckmanager.client.api.endpoints.DeckEndpoints;
 import com.deckmanager.client.api.services.DeckService;
+import com.deckmanager.client.api.services.UserService;
 
 import java.util.UUID;
 
@@ -10,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,9 +22,11 @@ public class DeckController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeckController.class);
     private final DeckService deckService;
+    private final UserService userService;
 
-    public DeckController(DeckService deckService) {
+    public DeckController(DeckService deckService, UserService userService) {
         this.deckService = deckService;
+        this.userService = userService;
     }
 
     /*
@@ -29,8 +35,17 @@ public class DeckController {
      * @return The created deck.
      */
     @PostMapping
-    public ResponseEntity<DeckDto> createDeck(@RequestBody DeckDto deck) {
+    public ResponseEntity<DeckDto> createDeck(@AuthenticationPrincipal Jwt jwt, @RequestBody DeckDto deck) {
         LOGGER.debug("Creating deck: {}", deck);
+
+        // Ensure the authenticated Auth0 user exists in the Server DB and attach the DB user id.
+        UserDto currentUser = userService.ensureUserExists(
+            jwt.getSubject(),
+            jwt.getClaimAsString("name"),
+            jwt.getClaimAsString("email")
+        );
+        deck.setUserId(currentUser.getId());
+
         DeckDto createdDeck = deckService.createDeck(deck);
 
         LOGGER.debug("Created deck: {}", createdDeck);
@@ -88,8 +103,17 @@ public class DeckController {
      * @return The updated deck.
      */
     @PutMapping
-    public ResponseEntity<DeckDto> updateDeck(@RequestBody DeckDto deck) {
+    public ResponseEntity<DeckDto> updateDeck(@AuthenticationPrincipal Jwt jwt, @RequestBody DeckDto deck) {
         LOGGER.debug("Updating deck: {}", deck);
+
+        // Re-ensure user and reattach DB user id on update.
+        UserDto currentUser = userService.ensureUserExists(
+            jwt.getSubject(),
+            jwt.getClaimAsString("name"),
+            jwt.getClaimAsString("email")
+        );
+        deck.setUserId(currentUser.getId());
+
         DeckDto updatedDeck = deckService.updateDeck(deck);
 
         LOGGER.debug("Updated deck: {}", updatedDeck);
