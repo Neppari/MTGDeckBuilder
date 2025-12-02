@@ -1,8 +1,7 @@
 import './App.css';
 import { useAuth } from "./hooks/useAuth";
-//import { BarChart } from '@mui/x-charts/BarChart';
 import { Button } from '@mui/material';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 
 import DeckPage from './views/DeckPage';
 import { Frontpage } from './views/Frontpage';
@@ -10,7 +9,7 @@ import { Front } from './Components/Front';
 
 
 function App() {
-  const { user, isAuthenticated, LoginUser, LogoutUser, isLoading } = useAuth();
+  const { isAuthenticated, LoginUser, isLoading } = useAuth();
 
   // Auth0 loading..
   if (isLoading) return <p>Loading...</p>;

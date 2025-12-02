@@ -31,6 +31,16 @@ export async function createDeck(payload: Partial<DeckDto>, token: string): Prom
   });
 }
 
+export async function updateDeck(payload: Partial<DeckDto>, token: string): Promise<RestClientResult<DeckDto>> {
+  return await apiRequest<DeckDto>(`${Routes.ClientBase}/api/decks`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: payload,
+  });
+}
+
 export async function deleteDeck(deckId: string, token: string): Promise<RestClientResult<void>> {
   return await apiRequest<void>(`${Routes.ClientBase}/api/decks/${deckId}`, {
     method: 'DELETE',

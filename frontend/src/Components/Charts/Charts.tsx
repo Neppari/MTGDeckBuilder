@@ -3,7 +3,8 @@ import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PieChart } from '@mui/x-charts';
 import ChartHeadingContainer from '../ChartHeadingContainer/ChartHeadingContainer';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+
 import { DeckDto } from '../../dto/DeckDto';
 import { calculateRaritySums, convertRaritySumsToArrays, updateLineChartDataTypes } from '../../Services/CalculateLineChart';
 
@@ -13,18 +14,22 @@ interface ChartProps {
 
 function Chart({ deck }: ChartProps) {
 
-    const RARITY_COLORS: Record<string, string> = {
+    function capitalize(str: string) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    const RARITY_COLORS = useMemo(() => ({
         common: "#9E9E9E",
         uncommon: "#4CAF50",
         rare: "#2196F3",
         special: "#ce93d8",
         mythic: "#FF5722",
-    };
+    }), []);
 
     const [activeButtonLinechart, setActivateButtonLineChart] = useState("type");
     const [activeButtonPiechart, setActivateButtonPieChart] = useState("type");
 
-    const PRIMARY_TYPES = [
+    const PRIMARY_TYPES = useMemo(() => [
         "Artifact",
         "Battle",
         "Conspiracy",
@@ -40,7 +45,7 @@ function Chart({ deck }: ChartProps) {
         "Scheme",
         "Sorcery",
         "Vanguard",
-    ];
+    ], []);
 
     // This function is run everytime when deck object changes
     useEffect(() => {
@@ -87,7 +92,6 @@ function Chart({ deck }: ChartProps) {
 
 
         // Initialize new line chart values for type
-        const newLabelsType: (string)[] = []
         const newAvgScryfallPrice: (number)[] = [];
         const newAvgCardboarderPrice: (number)[] = [];
         const newAvgpaperCardkingdomPrice: (number)[] = [];
@@ -107,7 +111,6 @@ function Chart({ deck }: ChartProps) {
 
         // Saadaan jokaisen resellerin korttien summat rarityn perusteella
         const raritySums = calculateRaritySums(deck.cards);
-        console.log('Deck ', deck)
 
         // Lasketaan keskiarvot ja luodaan jokaiselle resellerille oma array oikeassa rarity järjestyksessä
         const arrays = convertRaritySumsToArrays(raritySums);
@@ -157,18 +160,23 @@ function Chart({ deck }: ChartProps) {
         const mythicAverage = average(rarityStats.mythic.prices)
         const bonusAverage = average(rarityStats.mythic.prices)
 
-        // Update line chart rarity labels to match cards rarities 
-        const newLabelsRarity = Object.keys(rarityStats) as Rarity[];
+        // Capitalize rarity label helper
+        function capitalize(str: string) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Update line chart rarity labels to match cards rarities, capitalized
+        const newLabelsRarity = (Object.keys(rarityStats) as Rarity[]).map(capitalize);
 
         // Update line chart rarity values
         const newRarityAverages = [commonAverage, uncommonAverage, rareAverage, specialAverage, mythicAverage, bonusAverage]
 
-        // Set Pie chart by rarity
+        // Set Pie chart by rarity with capitalized labels
         const newPieDataRarity = Object.entries(rarityCounts).map(([key, value], index) => ({
             id: index + 1,
-            label: key,
+            label: capitalize(key),
             value: value,
-            color: RARITY_COLORS[key] || "#CCCCCC",
+            color: (RARITY_COLORS as Record<string, string>)[key] || "#CCCCCC",
         }));
 
         // Set Pie chart by type
@@ -186,11 +194,11 @@ function Chart({ deck }: ChartProps) {
         // Update Line chart values
         //Type
         setLabelsType(newLineChartTypeLabels)
-        setAvgPriceByTypeScryfall(newLineChartTypeDataScryfall)
-        setAvgPriceByTypeMtgCardHoarder(newLineChartTypeDataMtgCardHoarder)
-        setAvgPriceByTypePaperCardKingdom(newLineChartTypeDataPaperCardKingdom)
-        setAvgPriceByTypePaperCardMarket(newLineChartTypeDataPaperCardMarket)
-        setAvgPriceByTypePaperTcgPlayer(newLineChartTypeDataPaperTcgPlayer)
+        setScryfallData(newLineChartTypeDataScryfall)
+        setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
+        setPaperCardKingdomData(newLineChartTypeDataPaperCardKingdom)
+        setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
+        setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
 
         // Suodata vain ne rarities, joita deckissä oikeasti on
         const usedRarities = Object.entries(rarityStats)
@@ -198,22 +206,22 @@ function Chart({ deck }: ChartProps) {
             .map(([rarity]) => rarity as Rarity);
 
         // Rarity
-        setLabelsRarity(usedRarities)
-        setAvgPriceByRarityScryfall(newScryfallRarityAverages)
-        setAvgPriceByRarityMtgCardHoarder(newMtgoCardhoarderAverages)
-        setAvgPriceByRarityPaperCardKingdom(newCardkingdomRarityAverages)
-        setAvgPriceByRarityPaperCardMarket(newCardmarketRarityAverages)
-        setAvgPriceByRarityPaperTcgPlayer(newTcgplayerRarityAverages)
+        setLabelsRarity(usedRarities.map(capitalize))
+        setScryfallData(newScryfallRarityAverages)
+        setMtgCardHoarderData(newMtgoCardhoarderAverages)
+        setPaperCardKingdomData(newCardkingdomRarityAverages)
+        setPaperCardmarketData(newCardmarketRarityAverages)
+        setPaperTcgplayerData(newTcgplayerRarityAverages)
 
         // Checks that Pie chart is updated in real time when deck is modified
-        if (activeButtonPiechart == "rarity") {
+        if (activeButtonPiechart === "rarity") {
             setPieChartData(newPieDataRarity);
-        } else if (activeButtonPiechart == "type") {
+        } else if (activeButtonPiechart === "type") {
             setPieChartData(newPieDataType);
         }
 
         // Checks that Line chart is updated in real time when deck is modified 
-        if (activeButtonLinechart == "rarity") {
+        if (activeButtonLinechart === "rarity") {
             setScryfallData(newRarityAverages)
             setPaperTcgplayerData(newTcgplayerRarityAverages)
             setPaperCardmarketData(newCardmarketRarityAverages)
@@ -221,7 +229,7 @@ function Chart({ deck }: ChartProps) {
             setMtgCardHoarderData(newMtgoCardhoarderAverages)
             setxLabels(newLabelsRarity)
 
-        } else if (activeButtonLinechart == "type") {
+        } else if (activeButtonLinechart === "type") {
             setScryfallData(newLineChartTypeDataScryfall)
             setPaperTcgplayerData(newLineChartTypeDataPaperTcgPlayer)
             setPaperCardmarketData(newLineChartTypeDataPaperCardMarket)
@@ -229,20 +237,7 @@ function Chart({ deck }: ChartProps) {
             setMtgCardHoarderData(newLineChartTypeDataMtgCardHoarder)
             setxLabels(newLineChartTypeLabels)
         }
-    }, [deck]);
-
-    // To be deleted
-    const [avgPriceByTypeScryfall, setAvgPriceByTypeScryfall] = useState([1, 2, 3, 4, 5])
-    const [avgPriceByTypePaperTcgPlayer, setAvgPriceByTypePaperTcgPlayer] = useState([1, 2, 3, 4, 5]);
-    const [avgPriceByTypePaperCardMarket, setAvgPriceByTypePaperCardMarket] = useState([1, 2, 3, 4, 5]);
-    const [avgPriceByTypePaperCardKingdom, setAvgPriceByTypePaperCardKingdom] = useState([1, 2, 3, 4, 5]);
-    const [avgPriceByTypeMtgCardHoarder, setAvgPriceByTypeMtgCardHoarder] = useState([1, 2, 3, 4, 5]);
-
-    const [avgPriceByRarityScryfall, setAvgPriceByRarityScryfall] = useState<number[]>([]);
-    const [avgPriceByRarityPaperTcgPlayer, setAvgPriceByRarityPaperTcgPlayer] = useState<number[]>([]);
-    const [avgPriceByRarityPaperCardMarket, setAvgPriceByRarityPaperCardMarket] = useState<number[]>([]);
-    const [avgPriceByRarityPaperCardKingdom, setAvgPriceByRarityPaperCardKingdom] = useState<number[]>([]);
-    const [avgPriceByRarityMtgCardHoarder, setAvgPriceByRarityMtgCardHoarder] = useState<number[]>([]);
+    }, [deck, activeButtonLinechart, activeButtonPiechart, PRIMARY_TYPES, RARITY_COLORS]);
 
     // To be deleted
     const [LabelsType, setLabelsType] = useState(['Planeswalker', 'Sorcery', 'Instant']);
@@ -291,7 +286,10 @@ function Chart({ deck }: ChartProps) {
                 <PieChart
                     series={[
                         {
-                            data: pieChartData,
+                            data: pieChartData.map(d => ({
+                                ...d,
+                                label: capitalize(d.label)
+                            })),
                         },
                     ]}
                     width={200}
@@ -311,29 +309,27 @@ function Chart({ deck }: ChartProps) {
             }}>
                 <ChartHeadingContainer
                     buttonRarityOnclick={() => [
-                        setScryfallData(avgPriceByRarityScryfall),
+                        setScryfallData(ScryfallData),
                         setxLabels(LabelsRarity),
                         setActivateButtonLineChart('rarity')
                     ]}
                     buttonTypeOnclick={() => [
-                        setScryfallData(avgPriceByTypeScryfall),
+                        setScryfallData(ScryfallData),
                         setxLabels(LabelsType),
                         setActivateButtonLineChart('type')
-
                     ]}
                     title='Price Comparison'
                     subtitle='Average prices by source'
                 />
                 <LineChart
                     series={[
-                        //{ data: MTGData, label: 'MTGstand', },
                         { data: ScryfallData, label: 'Scryfall', },
                         { data: PaperTcgplayerData, label: 'Paper Tcgplayer' },
                         { data: PaperCardmarketData, label: 'Paper Card market' },
                         { data: PaperCardKingdomData, label: 'Paper Card Kingdom' },
                         { data: MtgCardHoarderData, label: 'Mtg Card Hoarder' }
                     ]}
-                    xAxis={[{ scaleType: 'point', data: xLabels }]}
+                    xAxis={[{ scaleType: 'point', data: xLabels.map(capitalize) }]}
                     yAxis={[{ width: 50, label: '€', }]}
                     grid={{ vertical: true, horizontal: true }}
                     slotProps={{ legend: { position: { vertical: 'bottom' } } }}

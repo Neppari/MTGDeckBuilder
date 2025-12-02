@@ -5,6 +5,11 @@
     margin-bottom: 20px;
 }
 
+.deck-header div {
+    display: flex;
+    gap: 8px;
+}
+
 .header {
     display: flex;
     justify-content: space-between;
@@ -43,4 +48,10 @@
 
 .no-cards p {
     margin: 5px 0;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
 }

@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
 import com.deckmanager.client.dto.DeckDto;
 import com.deckmanager.client.api.endpoints.DeckEndpoints;
@@ -20,7 +21,14 @@ public class DeckService {
     private static final Logger LOGGER = LoggerFactory.getLogger(DeckService.class);
     private final RestTemplate restTemplate;
 
+    private static final int TIMEOUT_MILLISECONDS = 30000;
+
     public DeckService(RestTemplate restTemplate) {
+        // Configure timeouts for long-running requests
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(TIMEOUT_MILLISECONDS);
+        requestFactory.setReadTimeout(TIMEOUT_MILLISECONDS);
+        restTemplate.setRequestFactory(requestFactory);
         this.restTemplate = restTemplate;
     }
 

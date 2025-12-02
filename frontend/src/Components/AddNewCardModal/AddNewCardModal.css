@@ -1,3 +1,24 @@
+/* Scryfall link container */
+.scryfall-link-container {
+  margin-bottom: 8px;
+}
+
+/* Card result flex layout */
+.card-result-flex {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* Card stats container */
+.card-stats-container {
+  min-width: 200px;
+  max-width: 300px;
+}
+
+.card-oracle-text {
+  margin-top: 8px;
+}
 .dialog-trigger {
   display: flex;
   justify-content: center;
