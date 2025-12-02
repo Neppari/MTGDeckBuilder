@@ -1,7 +1,6 @@
 package com.deckmanager.server.api.services;
 
 import com.deckmanager.server.api.dto.CardDto;
-import com.deckmanager.server.api.dto.MtgjsonPriceSummary;
 import com.deckmanager.server.api.endpoints.ScryfallEndpoints;
 import com.deckmanager.server.api.services.exception.CardServiceException;
 import com.deckmanager.server.database.models.CardModel;
@@ -26,13 +25,16 @@ public class CardService {
     private final RestTemplate restTemplate;
     private final CardRepository cardRepository;
     private final MtgjsonPriceService mtgjsonPriceService;
+    private final JustTcgPriceService justTcgPriceService;
 
     public CardService(RestTemplate restTemplate,
                        CardRepository cardRepository,
-                       MtgjsonPriceService mtgjsonPriceService) {
+                       MtgjsonPriceService mtgjsonPriceService,
+                       JustTcgPriceService justTcgPriceService) {
         this.restTemplate = restTemplate;
         this.cardRepository = cardRepository;
         this.mtgjsonPriceService = mtgjsonPriceService;
+        this.justTcgPriceService = justTcgPriceService;
     }
 
     /*
@@ -99,16 +101,7 @@ public class CardService {
     public CardDto getRandomCard() {
         try {
             CardDto card = restTemplate.getForObject(ScryfallEndpoints.RANDOM_CARD_URL, CardDto.class);
-
-            // Enrich the random card with MTGJSON price data in the same way
-            // as other card lookup methods do.
-            if (card != null) {
-                MtgjsonPriceSummary extraPrices =
-                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
-                card.setMtgjsonPrices(extraPrices);
-            }
-
-            return card;
+            return enrichWithExtraPrices(card);
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException("Random card not found from Scryfall",
@@ -127,14 +120,7 @@ public class CardService {
     private CardDto fetchCard(@NonNull String url, @NonNull Map<String, ?> uriVariables, String notFoundMessage) {
         try {
             CardDto card = restTemplate.getForObject(url, CardDto.class, uriVariables);
-            if (card != null) {
-                // Convert Scryfall ID to MTGJSON UUID using the mapping from AllPrintings.json,
-                // then look up prices from AllPricesToday.json.
-                MtgjsonPriceSummary extraPrices =
-                        mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
-                card.setMtgjsonPrices(extraPrices);
-            }
-            return card;
+            return enrichWithExtraPrices(card);
         } catch (HttpClientErrorException ex) {
             if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new CardServiceException(notFoundMessage, HttpStatus.NOT_FOUND, ex);
@@ -147,6 +133,33 @@ public class CardService {
             throw new CardServiceException("Error while calling Scryfall",
                     HttpStatus.BAD_GATEWAY, ex);
         }
+    }
+
+    /**
+     * Enriches the given card, if any, with additional price information.
+     * <p>
+     * The lookup order is:
+     * <ol>
+     *     <li>Try JustTCG (live API) for prices.</li>
+     *     <li>If JustTCG is disabled, rate-limited, or otherwise returns no data,
+     *     fall back to MTGJSON's local JSON files.</li>
+     * </ol>
+     */
+    private CardDto enrichWithExtraPrices(CardDto card) {
+        if (card == null) {
+            return null;
+        }
+
+        // First try live prices from JustTCG
+        var extraPrices = justTcgPriceService.findPricesForScryfallId(card.getScryfallId());
+
+        // Fall back to the existing MTGJSON-based lookup when JustTCG is unavailable
+        if (extraPrices == null) {
+            extraPrices = mtgjsonPriceService.findPricesForScryfallId(card.getScryfallId());
+        }
+
+        card.setMtgjsonPrices(extraPrices);
+        return card;
     }
 
     /*

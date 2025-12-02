@@ -34,6 +34,8 @@ class CardServiceTest {
     CardRepository cardRepository;
     @Mock
     MtgjsonPriceService mtgjsonPriceService;
+    @Mock
+    JustTcgPriceService justTcgPriceService;
     @InjectMocks
     CardService cardService;
 
