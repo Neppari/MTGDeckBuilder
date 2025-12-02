@@ -20,6 +20,13 @@
       "request": "launch",
       "mainClass": "com.deckmanager.client.Program",
       "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "type": "node-terminal",
+      "command": "execute.bat",
+      "name": "Run all",
+      "request": "launch",
+      "envFile": "${workspaceFolder}/.env"
     }
   ]
 }
